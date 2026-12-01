@@ -24,7 +24,7 @@ voyageai>=0.3.0
 # still satisfies its parent's range, so without these a reused venv keeps the
 # vulnerable version indefinitely. Drop a line once its parent requires the
 # fixed version itself.
-certifi>=2026.10.18     # via requests: drops the compromised emSign ECC root
+certifi>=2026.11.20     # via requests: drops the compromised emSign ECC root
 urllib3>=2.8.0          # via requests
 werkzeug>=3.1.9         # via flask
 pyjwt>=2.15.0           # via mcp
