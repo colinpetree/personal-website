@@ -661,6 +661,7 @@ export default function AdminPageEditorPage() {
               initialHtml={contentHtml}
               onChange={handleContentChange}
               placeholder=""
+              narrowPreview={pageWidth === 'narrow'}
               fontFamily={fontFamily}
             />
           </div>

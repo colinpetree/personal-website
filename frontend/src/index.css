@@ -574,13 +574,9 @@ html {
 .blog-content h3 { font-size: 24px; font-weight: 700; line-height: 29.25px; margin-top: 22px; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
 .blog-content p { font-size: 18px; font-weight: 400; line-height: 28.45px; margin-top: 21px; margin-bottom: 0; color: #111827; }
 
+/* List items match the paragraph size (the 1024px step is in the block below). */
 .blog-content ul li,
-.blog-content ol li { font-size: 14px; line-height: 24px; }
-
-@media (min-width: 1024px) {
-  .blog-content ul li,
-  .blog-content ol li { font-size: 16px; line-height: 28px; }
-}
+.blog-content ol li { font-size: 18px; line-height: 28.45px; }
 
 /* Callout/toggle text should match the default paragraph size. Set explicitly
    here (rather than relying on .blog-content p's flat override to coincidentally
@@ -613,7 +609,8 @@ html {
 .blog-content table.blog-table td,
 .blog-content table.blog-table th,
 .blog-content table.blog-table td > p,
-.blog-content table.blog-table th > p { font-size: 14px; line-height: 22.5px; }
+.blog-content table.blog-table th > p,
+.blog-content table.blog-table li { font-size: 14px; line-height: 22.5px; }
 
 /* Paragraph directly under a heading gets a smaller top margin than paragraph-after-paragraph */
 .blog-content h1 + p,
@@ -627,6 +624,9 @@ html {
   .blog-content h2 { font-size: 34px; line-height: 39px; margin-top: 53px; }
   .blog-content h3 { font-size: 26px; line-height: 31.75px; margin-top: 30px; }
   .blog-content p { font-size: 20px; line-height: 33.2px; margin-top: 29px; }
+  .blog-content ul li,
+  .blog-content ol li { font-size: 20px; line-height: 33.2px; }
+  .blog-content table.blog-table li { font-size: 14px; line-height: 22.5px; }
   .blog-content .link-group { margin-top: 29px; }
 
   .blog-content h1 + p,
@@ -654,11 +654,18 @@ html {
 [contenteditable="true"] .link-group-editor-container { margin-top: 21px; margin-bottom: 0; }
 
 [contenteditable="true"] ul li,
-[contenteditable="true"] ol li { font-size: 14px; line-height: 24px; }
+[contenteditable="true"] ol li { font-size: 18px; line-height: 28.45px; }
 
 /* Table cells stay sans-serif and use the smaller table font size, same as .blog-content */
 [contenteditable="true"] table.blog-table { font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
-[contenteditable="true"] table.blog-table p.editor-paragraph { font-size: 14px; line-height: 22.5px; }
+[contenteditable="true"] table.blog-table p.editor-paragraph,
+[contenteditable="true"] table.blog-table li { font-size: 14px; line-height: 22.5px; }
+/* The editor paragraph rule above (21px, 29px at lg) outranks the shared
+   `table.blog-table td > p { margin: 0 }` cell reset, which left a paragraph
+   gap above the first line of every cell in the editor only. Match the
+   public page: no gap on a cell's first paragraph, 0.5rem between paragraphs. */
+[contenteditable="true"] table.blog-table p.editor-paragraph { margin-top: 0; }
+[contenteditable="true"] table.blog-table p.editor-paragraph + p.editor-paragraph { margin-top: 0.5rem; }
 
 /* Font Family editor setting, 'serif' mode, h1/h2/h3 and the table are
    hard-coded sans-serif above regardless of the ambient font (see the
@@ -692,7 +699,8 @@ html {
   [contenteditable="true"] .link-group-editor-container { margin-top: 29px; }
 
   [contenteditable="true"] ul li,
-  [contenteditable="true"] ol li { font-size: 16px; line-height: 28px; }
+  [contenteditable="true"] ol li { font-size: 20px; line-height: 33.2px; }
+  [contenteditable="true"] table.blog-table li { font-size: 14px; line-height: 22.5px; }
 }
 
 /* Editor-only preview of the public "Narrow" page-width setting (see the
