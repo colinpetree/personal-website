@@ -9,6 +9,7 @@ import SearchModal from './SearchModal'
 import OverflowNav from './OverflowNav'
 import NavAnchor from './NavAnchor'
 import { getInitials } from '../utils/getInitials'
+import { SITE_CONTAINER } from '../lib/siteContainer'
 
 function navTextColor(active, transparent) {
   return transparent
@@ -285,7 +286,7 @@ export default function Navbar() {
         transparent && !hydrated ? ' navbar-prehydrate' : ''
       }`}
     >
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className={`${SITE_CONTAINER} h-16 flex items-center justify-between`}>
         {/* Site title / logo */}
         {config ? (() => {
           const titleLink = config?.site_title_link || '/'

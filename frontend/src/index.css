@@ -1902,20 +1902,33 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
    (not cqw / container-type, which would make the column the containing block
    for position:fixed children like ScrollableHeaderNav):
    - below lg the column is the whole window (sidebar is a drawer), so 100vw;
-   - lg+ it's the navbar's max-w-6xl column (72rem) minus its px-6 padding
-     (2 x 1.5rem) and the w-60 sidebar (15rem).
+   - lg+ it's the SITE_CONTAINER column (120rem max, lib/siteContainer.js)
+     minus its px-6 padding (2 x 1.5rem) and the 15rem sidebar;
+   - xl+ the padding is px-10 (2 x 2.5rem) and an empty 15rem column on the
+     right mirrors the sidebar, so the page sits centered in the window.
+   Like 100vw, it includes the vertical scrollbar, so with one it runs a
+   scrollbar's width (~17px on Windows) wider than the real column. Breakouts
+   are centered on the column, so the overflow-x: clip below trims that evenly
+   off both sides. (Sizing the grid column from --docs-w instead would push
+   the sidebar ~8px left of the site title.)
    Typography is untouched: only widths, breakout offsets, and header heights
    and side padding change. Non-docs pages never match any of this. */
 .docs-content {
   --docs-w: 100vw;
-  /* Safety net: anything still sized against the window is clipped at the
-     column edge instead of sliding under the sidebar or scrolling sideways. */
+  /* Clips anything sized against the window (or the scrollbar-wide
+     --docs-w) at the column edge instead of sliding under the sidebar or
+     scrolling sideways. */
   overflow-x: hidden;
   overflow-x: clip;
 }
 @media (min-width: 1024px) {
   .docs-content {
-    --docs-w: calc(min(100vw, 72rem) - 18rem);
+    --docs-w: calc(min(100vw, 120rem) - 3rem - 15rem);
+  }
+}
+@media (min-width: 1280px) {
+  .docs-content {
+    --docs-w: calc(min(100vw, 120rem) - 5rem - 30rem);
   }
 }
 
@@ -1992,10 +2005,10 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
   height: min(max(17.5rem, calc(var(--docs-w) * 0.4375)), 100vh) !important;
 }
 
-/* lg+: the docs column is at most ~54rem wide, about a tablet's width, so the
-   header text padding and heading sizes stay at their tablet (<1024px) values
-   instead of ramping up with the window. Below lg the column is the window, so
-   the normal rules already apply. */
+/* lg+: the docs column is narrower than the window (about 45 to 62rem up to
+   1536px), so the header text padding and heading sizes stay at their tablet
+   (<1024px) values instead of ramping up with the window. Below lg the column
+   is the window, so the normal rules already apply. */
 @media (min-width: 1024px) {
   .docs-content .blog-content header.header-wide .header-inner,
   .docs-content .blog-content header.header-full .header-inner,

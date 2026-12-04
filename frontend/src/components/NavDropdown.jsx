@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import NavAnchor from './NavAnchor'
+import { SITE_CONTAINER } from '../lib/siteContainer'
 
 // How long the pointer can be outside both the button and its menu before
 // the menu closes. Labels span the navbar's full height, so the panel starts
@@ -23,7 +24,7 @@ const CLOSE_DELAY_MS = 150
 // The menu is a full-width white panel that continues straight out of the
 // navbar: its top covers the header's 1px bottom border, it has no border or
 // shadow of its own, and its content lines up with the site title on the left
-// (same max-w-6xl/px-6 container as the navbar row), whichever label opened it.
+// (same SITE_CONTAINER column as the navbar row), whichever label opened it.
 // It's position: fixed rather than absolute because OverflowNav's link row is
 // overflow-hidden (that's how it clips links that don't fit), which would clip
 // it. The header is always sticky or fixed, so page scroll never moves it. It
@@ -221,7 +222,7 @@ export default function NavDropdown({ item, sections: sectionsProp, buttonConten
         <div ref={spacerRef} aria-hidden="true" />
         <div
           data-keep-transition=""
-          className={`max-w-6xl mx-auto px-6 pt-8 pb-9 ${
+          className={`${SITE_CONTAINER} pt-8 pb-9 ${
             switching ? 'motion-safe:animate-[nav-panel-fade-in_200ms_ease-out]' : ''
           }`}
         >
