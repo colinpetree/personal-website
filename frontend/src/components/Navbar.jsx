@@ -9,6 +9,7 @@ import SearchModal from './SearchModal'
 import OverflowNav from './OverflowNav'
 import NavAnchor from './NavAnchor'
 import { getInitials } from '../utils/getInitials'
+import { SITE_CONTAINER } from '../lib/siteContainer'
 
 function navTextColor(active, transparent) {
   return transparent
@@ -30,7 +31,7 @@ function navItemClass(active, transparent) {
   // whether an item fits, not the browser wrapping text as a fallback. If
   // it truly doesn't fit, this makes the row overflow (clipped by
   // OverflowNav's own overflow-hidden) instead of visibly wrapping.
-  return `h-16 inline-flex items-center text-[17px] font-normal tracking-[-0.01em] transition-colors whitespace-nowrap flex-shrink-0 ${navTextColor(active, transparent)}`
+  return `h-16 inline-flex items-center text-[1.0625rem] font-normal tracking-[-0.01em] transition-colors whitespace-nowrap flex-shrink-0 ${navTextColor(active, transparent)}`
 }
 
 // The desktop "Sign in" button keeps a compact button look (small text,
@@ -285,7 +286,7 @@ export default function Navbar() {
         transparent && !hydrated ? ' navbar-prehydrate' : ''
       }`}
     >
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div className={`${SITE_CONTAINER} h-16 flex items-center justify-between`}>
         {/* Site title / logo */}
         {config ? (() => {
           const titleLink = config?.site_title_link || '/'
@@ -435,7 +436,7 @@ export default function Navbar() {
               // Type scale: 32px, medium weight, ~1.15 line height, -0.02em tracking,
               // rows 53px apart (the 12px of padding plus the pane's 4px gap).
               // Sub-links and the account rows use the same.
-              const className = 'text-[32px] leading-[1.15] tracking-[-0.02em] font-medium -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100 text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear'
+              const className = 'text-[2rem] leading-[1.15] tracking-[-0.02em] font-medium -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100 text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear'
               if (link.children?.length) {
                 return (
                   <button
@@ -470,15 +471,15 @@ export default function Navbar() {
                     )}
                     <span className="text-lg font-medium text-gray-900">{user.name}</span>
                   </div>
-                  <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-left text-[32px] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Profile</Link>
-                  <button onClick={logout} className="text-left text-[32px] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Sign out</button>
+                  <Link to="/profile" onClick={() => setMenuOpen(false)} className="text-left text-[2rem] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Profile</Link>
+                  <button onClick={logout} className="text-left text-[2rem] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Sign out</button>
                 </>
               ) : (
                 <>
                   {/* Divider spaced like the signed-in name row's top border, setting the
                       account row apart from the site links. */}
                   <div aria-hidden="true" className="border-t border-gray-200 mt-4 mb-5" />
-                  <button onClick={() => setShowSignInModal(true)} className="text-left text-[32px] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Sign in</button>
+                  <button onClick={() => setShowSignInModal(true)} className="text-left text-[2rem] leading-[1.15] tracking-[-0.02em] font-medium text-black/60 -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100">Sign in</button>
                 </>
               )
             )}
@@ -518,7 +519,7 @@ export default function Navbar() {
                     url={child.url}
                     label={child.label}
                     onClick={() => setMenuOpen(false)}
-                    className="text-[32px] leading-[1.15] tracking-[-0.02em] font-medium -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100 text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear"
+                    className="text-[2rem] leading-[1.15] tracking-[-0.02em] font-medium -mx-3 px-3 py-1.5 rounded-lg hover:bg-gray-50 active:bg-gray-100 text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear"
                   />
                 ))}
               </>

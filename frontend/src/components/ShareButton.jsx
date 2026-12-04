@@ -18,7 +18,7 @@ function shareUrls(url, title) {
 function SocialIcon({ platformKey }) {
   return (
     <span
-      className="w-[18px] h-[18px] flex items-center justify-center shrink-0 text-current [&>svg]:w-full [&>svg]:h-full"
+      className="w-[1.125rem] h-[1.125rem] flex items-center justify-center shrink-0 text-current [&>svg]:w-full [&>svg]:h-full"
       dangerouslySetInnerHTML={{ __html: getPlatformMonoSvg(platformKey) }}
     />
   )
@@ -98,14 +98,14 @@ export default function ShareButton({ url, title, siteTitle, postId }) {
         </button>
       </Tooltip>
       {open && (
-        <div className="absolute right-0 top-11 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1.5 min-w-[210px]">
+        <div className="absolute right-0 top-11 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1.5 min-w-[13.125rem]">
           {items.map(item => (
             <div key={item.key}>
               <button
                 onClick={() => { item.onClick(); if (item.key !== 'link') setOpen(false) }}
                 className="w-full flex items-center gap-3 text-left px-4 py-2 text-sm text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-colors"
               >
-                <span className="w-[18px] flex items-center justify-center shrink-0">{item.icon}</span>
+                <span className="w-[1.125rem] flex items-center justify-center shrink-0">{item.icon}</span>
                 {item.label}
               </button>
               {(item.key === 'link' || item.key === 'mail') && (

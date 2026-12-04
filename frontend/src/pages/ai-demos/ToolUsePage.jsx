@@ -468,7 +468,7 @@ export default function ToolUsePage() {
             )}
             {messages.map((m, i) => (
               m.role === 'user' ? (
-                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[15px] whitespace-pre-wrap">
+                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
                   {m.content}
                 </div>
               ) : (
@@ -478,7 +478,7 @@ export default function ToolUsePage() {
                   ) : (
                     m.blocks.map((block, j) => (
                       block.type === 'text' ? (
-                        <div key={j} className="text-[15px] leading-7 text-gray-800">
+                        <div key={j} className="text-[0.9375rem] leading-7 text-gray-800">
                           <MarkdownText text={block.text} />
                         </div>
                       ) : (
@@ -534,7 +534,7 @@ export default function ToolUsePage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder="e.g. What time will it be in Tokyo in 3 hours?"
-                className="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none"
               />
               <button
                 type="submit"

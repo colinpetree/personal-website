@@ -77,11 +77,15 @@ function DocsNavList({ docs, currentSlug, onNavigate }) {
 }
 
 // Wraps a docs page (see PageView.jsx) with the docs sidebar. The page's
-// own <main> is passed in as children untouched; the sidebar just takes
-// width away from it. lg+: sticky sidebar in the same max-w-6xl column as
-// the navbar, so it lines up under the logo. Below lg: a sticky bar under
-// the header opens the same list in a left drawer (no slide animation,
-// same as the Navbar mobile menu).
+// own <main> is passed in as children untouched. Layout:
+// - lg+: a grid in the navbar's SITE_CONTAINER column (lib/siteContainer.js),
+//   so the sticky sidebar sits under the site title, then the page column,
+//   whose width --docs-w (index.css) restates for full-width headers and
+//   figures.
+// - xl+: an empty third column as wide as the sidebar balances it, so the
+//   page sits centered in the window rather than pushed right.
+// - Below lg: a sticky bar under the header opens the same list in a left
+//   drawer (no slide animation, same as the Navbar mobile menu).
 export default function DocsLayout({ docs, currentSlug, children }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const currentTitle = docs.items.find(i => i.kind === 'page' && i.slug === currentSlug)?.title
@@ -141,15 +145,23 @@ export default function DocsLayout({ docs, currentSlug, children }) {
         </div>
       )}
 
-      <div className="lg:max-w-6xl lg:mx-auto lg:px-6 lg:flex">
-        <aside className="hidden lg:block w-60 shrink-0 border-r border-gray-100">
+      {/* lg: copies of SITE_CONTAINER's classes (Tailwind needs them written
+          out); below lg the page stays full width. The page column takes
+          whatever is left (1fr), so the sidebar starts exactly under the site
+          title. --docs-w is 100vw-based, so with a vertical scrollbar it's a
+          scrollbar's width wider than this column; breakouts sized to it are
+          centered on the column, and .docs-content's overflow-x: clip trims
+          the extra evenly off both sides. */}
+      <div className="lg:max-w-[120rem] lg:mx-auto lg:px-6 xl:px-10 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_15rem]">
+        <aside className="hidden lg:block border-r border-gray-100">
           <div className="sticky top-16 max-h-[calc(100vh-4rem)] overflow-y-auto py-10 pr-6">
             <DocsNavList docs={docs} currentSlug={currentSlug} />
           </div>
         </aside>
-        <div className="docs-content flex-1 min-w-0">
+        <div className="docs-content min-w-0">
           {children}
         </div>
+        <div aria-hidden="true" className="hidden xl:block" />
       </div>
     </>
   )

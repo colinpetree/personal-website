@@ -136,12 +136,12 @@ function ResultColumn({ label, description, results }) {
   return (
     <div className="flex-1 min-w-0">
       <p className="text-xs font-semibold text-gray-900 uppercase tracking-wide">{label}</p>
-      <p className="text-[11px] text-gray-400 mb-2.5">{description}</p>
+      <p className="text-[0.6875rem] text-gray-400 mb-2.5">{description}</p>
       <div className="flex flex-col gap-2">
         {results.map(r => (
           <div key={r.rank} className="rounded-lg border border-gray-200 bg-white px-3 py-2">
-            <span className="inline-block text-[10px] font-medium text-gray-400 border border-gray-200 rounded px-1 mb-1">#{r.rank}</span>
-            <p className="text-[11px] text-gray-600 leading-snug">{chunkPreview(r.content)}</p>
+            <span className="inline-block text-[0.625rem] font-medium text-gray-400 border border-gray-200 rounded px-1 mb-1">#{r.rank}</span>
+            <p className="text-[0.6875rem] text-gray-600 leading-snug">{chunkPreview(r.content)}</p>
           </div>
         ))}
       </div>
@@ -157,17 +157,17 @@ function EmbeddingPanel({ embedding }) {
   if (!embedding) return null
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 flex flex-col gap-2.5">
-      <p className="text-[11px] text-gray-500">
+      <p className="text-[0.6875rem] text-gray-500">
         {embedding.chunk_count} document chunks were embedded via Voyage (
         <code className="bg-white border border-gray-200 rounded px-1">{embedding.model}</code>, {embedding.dimensions} dimensions each).
         Here's a real sample from chunk #{embedding.document_sample.chunk_index}:
       </p>
-      <p className="text-[11px] text-gray-400 italic truncate">"{embedding.document_sample.preview}..."</p>
-      <p className="text-[11px] font-mono text-gray-700 break-all">{formatVector(embedding.document_sample.vector_preview)}</p>
+      <p className="text-[0.6875rem] text-gray-400 italic truncate">"{embedding.document_sample.preview}..."</p>
+      <p className="text-[0.6875rem] font-mono text-gray-700 break-all">{formatVector(embedding.document_sample.vector_preview)}</p>
 
       <div className="border-t border-gray-200 pt-2.5">
-        <p className="text-[11px] text-gray-500">Your query was embedded the same way:</p>
-        <p className="text-[11px] font-mono text-gray-700 break-all mt-1">{formatVector(embedding.query_sample.vector_preview)}</p>
+        <p className="text-[0.6875rem] text-gray-500">Your query was embedded the same way:</p>
+        <p className="text-[0.6875rem] font-mono text-gray-700 break-all mt-1">{formatVector(embedding.query_sample.vector_preview)}</p>
       </div>
     </div>
   )
@@ -351,7 +351,7 @@ export default function RagPage() {
         <div className="flex-1 overflow-y-auto px-6 pt-8 pb-36">
           <div className="max-w-3xl mx-auto min-h-full flex flex-col gap-6">
             {submittedQuery && (
-              <div className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[15px] whitespace-pre-wrap">
+              <div className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
                 {submittedQuery}
               </div>
             )}
@@ -377,7 +377,7 @@ export default function RagPage() {
             )}
 
             {(answer || (sending && results)) && (
-              <div className="text-[15px] leading-7 text-gray-800">
+              <div className="text-[0.9375rem] leading-7 text-gray-800">
                 {answer ? <MarkdownText text={answer} /> : (
                   <span className="inline-block w-2.5 h-2.5 rounded-full bg-gray-900 animate-dot-pulse" />
                 )}
@@ -412,7 +412,7 @@ export default function RagPage() {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="e.g. How does DESeq2 handle outliers?"
-                className="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none"
               />
               <button
                 type="submit"
@@ -500,7 +500,7 @@ export default function RagPage() {
               Download the PDF
             </a>
           </div>
-          <p className="text-[11px] text-gray-400 mt-2.5 leading-relaxed">
+          <p className="text-[0.6875rem] text-gray-400 mt-2.5 leading-relaxed">
             Licensed under{' '}
             <a
               href="https://creativecommons.org/licenses/by/4.0/"

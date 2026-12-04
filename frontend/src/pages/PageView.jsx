@@ -8,6 +8,7 @@ import ContentLqip from '../components/ContentLqip'
 import FullscreenHeaderNav from '../components/FullscreenHeaderNav'
 import DocsLayout from '../components/docs/DocsLayout'
 import DocsPageNav from '../components/docs/DocsPageNav'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 // Presentational component, rendered by SlugResolverPage.jsx once
 // /api/resolve/<slug> has confirmed `kind === 'page'`. Modeled directly on
 // AboutPage.jsx's render body (About is a regular Page now, migrated by the
@@ -27,7 +28,7 @@ export default function PageView({ page }) {
   const docs = page.docs || null
 
   const main = (
-    <main className={`mx-auto px-6 pt-10 pb-16 ${page.page_width === 'narrow' ? 'max-w-[524px]' : 'max-w-3xl'}`}>
+    <main className={`mx-auto px-6 pt-10 pb-16 ${page.page_width === 'narrow' ? 'max-w-[32.75rem]' : 'max-w-3xl'}`}>
       {page.content_html ? (
         <>
           <div
@@ -35,7 +36,7 @@ export default function PageView({ page }) {
             className={`prose prose-gray max-w-none blog-content page-header-content ${page.font_family === 'sans' ? 'font-sans' : 'font-serif'}`}
             data-page-width={page.page_width === 'narrow' ? 'narrow' : 'regular'}
             data-font-family={page.font_family || 'default'}
-            dangerouslySetInnerHTML={{ __html: page.content_html }}
+            dangerouslySetInnerHTML={{ __html: scaleContentHtml(page.content_html) }}
           />
           {page.scrollable_nav_enabled && (
             <ScrollableHeaderNav containerRef={contentRef} contentKey={page.content_html} />

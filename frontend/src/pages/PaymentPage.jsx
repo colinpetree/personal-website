@@ -17,6 +17,7 @@ import { fetchSiteConfig } from '../lib/apiFetch'
 import { buildMeta, siteFallbackImage, notFoundMeta, isNavEnabled } from '../utils/meta'
 import NotFoundPage from './NotFoundPage'
 import { getInitials } from '../utils/getInitials'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 
 const PRESET_AMOUNTS = [3, 9, 15, 25]
 const MESSAGE_MAX_LEN = 500
@@ -475,7 +476,7 @@ export default function PaymentPage() {
   )
 
   return (
-    <main ref={mainRef} className={`mx-auto px-6 pt-10 pb-16 ${config?.payment_page_width === 'narrow' ? 'max-w-[524px]' : (commentsEnabled ? 'max-w-5xl' : 'max-w-md')} ${commentsEnabled ? 'lg:h-[calc(100vh-4rem-1px)] lg:overflow-hidden lg:flex lg:flex-col' : ''}`}>
+    <main ref={mainRef} className={`mx-auto px-6 pt-10 pb-16 ${config?.payment_page_width === 'narrow' ? 'max-w-[32.75rem]' : (commentsEnabled ? 'max-w-5xl' : 'max-w-md')} ${commentsEnabled ? 'lg:h-[calc(100vh-4rem-1px)] lg:overflow-hidden lg:flex lg:flex-col' : ''}`}>
       <div className={commentsEnabled ? 'lg:flex-shrink-0' : ''}>
         {config?.payment_text && (
           <>
@@ -484,7 +485,7 @@ export default function PaymentPage() {
               className={`prose prose-gray max-w-none blog-content page-header-content ${config?.payment_font_family === 'sans' ? 'font-sans' : 'font-serif'} mb-8`}
               data-page-width={config?.payment_page_width === 'narrow' ? 'narrow' : 'regular'}
               data-font-family={config?.payment_font_family || 'default'}
-              dangerouslySetInnerHTML={{ __html: config.payment_text }}
+              dangerouslySetInnerHTML={{ __html: scaleContentHtml(config.payment_text) }}
             />
             {config.payment_scrollable_nav_enabled && (
               <ScrollableHeaderNav containerRef={contentRef} contentKey={config.payment_text} />

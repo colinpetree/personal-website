@@ -36,6 +36,61 @@ html {
   overflow-x: hidden;
 }
 
+/* Large-screen scaling for the public site. Up to 1536px (Tailwind's 2xl)
+   the root font size is the browser default and nothing changes. From
+   1536px it grows in step with the window (100vw / 96 = 16px at exactly
+   1536px, so there's no jump), which scales everything sized in rem: the
+   content column, text, spacing, navbar and footer. The header block's own
+   vw-based text scaling starts at the same width, so headers and the text
+   under them grow together and each row keeps its 1536px proportions.
+   It stops at 1766px (about 18.4px, 1.15x the 1536px sizes); wider windows keep the
+   1766px sizes and the extra room becomes side margin.
+   max(100%, ...) keeps a visitor's larger browser default font size as a
+   floor instead of overriding it. Scoped to pages that render App.jsx's
+   [data-site-scale] marker, so the admin area always stays at 16px. Media
+   queries are unaffected (they use the initial font size), so this can't
+   feed back into breakpoints. Anything that should scale must be in rem;
+   px values baked inline into saved content are mapped to rem in the
+   "Large-screen scaling: inline sizes" block further down. */
+@media (min-width: 1536px) {
+  html:has([data-site-scale]) {
+    font-size: max(100%, min(calc(100vw / 96), calc(1766px / 96)));
+  }
+
+  /* Icons sized by attribute (lucide's size={20} writes width="20" height="20")
+     would stay px. A width/height attribute is the weakest styling there is, so
+     these zero-specificity rules move it to rem while any Tailwind size class an
+     icon also has (w-4, h-5) still wins. */
+  :where(html:has([data-site-scale]) svg[width="10"]) { width: 0.625rem; }
+  :where(html:has([data-site-scale]) svg[width="11"]) { width: 0.6875rem; }
+  :where(html:has([data-site-scale]) svg[width="12"]) { width: 0.75rem; }
+  :where(html:has([data-site-scale]) svg[width="13"]) { width: 0.8125rem; }
+  :where(html:has([data-site-scale]) svg[width="14"]) { width: 0.875rem; }
+  :where(html:has([data-site-scale]) svg[width="15"]) { width: 0.9375rem; }
+  :where(html:has([data-site-scale]) svg[width="16"]) { width: 1rem; }
+  :where(html:has([data-site-scale]) svg[width="18"]) { width: 1.125rem; }
+  :where(html:has([data-site-scale]) svg[width="20"]) { width: 1.25rem; }
+  :where(html:has([data-site-scale]) svg[width="22"]) { width: 1.375rem; }
+  :where(html:has([data-site-scale]) svg[width="24"]) { width: 1.5rem; }
+  :where(html:has([data-site-scale]) svg[width="28"]) { width: 1.75rem; }
+  :where(html:has([data-site-scale]) svg[width="32"]) { width: 2rem; }
+  :where(html:has([data-site-scale]) svg[width="40"]) { width: 2.5rem; }
+  :where(html:has([data-site-scale]) svg[height="10"]) { height: 0.625rem; }
+  :where(html:has([data-site-scale]) svg[height="11"]) { height: 0.6875rem; }
+  :where(html:has([data-site-scale]) svg[height="12"]) { height: 0.75rem; }
+  :where(html:has([data-site-scale]) svg[height="13"]) { height: 0.8125rem; }
+  :where(html:has([data-site-scale]) svg[height="14"]) { height: 0.875rem; }
+  :where(html:has([data-site-scale]) svg[height="15"]) { height: 0.9375rem; }
+  :where(html:has([data-site-scale]) svg[height="16"]) { height: 1rem; }
+  :where(html:has([data-site-scale]) svg[height="18"]) { height: 1.125rem; }
+  :where(html:has([data-site-scale]) svg[height="20"]) { height: 1.25rem; }
+  :where(html:has([data-site-scale]) svg[height="22"]) { height: 1.375rem; }
+  :where(html:has([data-site-scale]) svg[height="24"]) { height: 1.5rem; }
+  :where(html:has([data-site-scale]) svg[height="28"]) { height: 1.75rem; }
+  :where(html:has([data-site-scale]) svg[height="32"]) { height: 2rem; }
+  :where(html:has([data-site-scale]) svg[height="40"]) { height: 2.5rem; }
+}
+
 /* iOS Safari zooms the page on focus for any input with font-size < 16px.
    Force 16px on mobile viewports so tapping a field doesn't trigger zoom.
    !important is needed to beat Tailwind utility classes (e.g. text-sm)
@@ -141,7 +196,7 @@ html {
 .blog-content .code-block-copy::after {
   content: attr(aria-label);
   position: absolute;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 0.25rem);
   left: 50%;
   transform: translateX(-50%);
   background: #111827;
@@ -149,8 +204,8 @@ html {
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1;
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
   white-space: nowrap;
   font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
   box-shadow: 0 1px 3px rgba(0,0,0,0.3);
@@ -201,7 +256,7 @@ html {
 
 /* Code block public pre scrollbar */
 .blog-content pre.code-block::-webkit-scrollbar {
-  height: 4px;
+  height: 0.25rem;
 }
 .blog-content pre.code-block::-webkit-scrollbar-track {
   background: transparent;
@@ -331,7 +386,7 @@ html {
 }
 
 .blog-content figure.gallery {
-  width: min(1040px, calc(100vw - 2rem));
+  width: min(65rem, calc(100vw - 2rem));
   position: relative;
   left: 50%;
   transform: translateX(-50%);
@@ -341,12 +396,12 @@ html {
 .blog-content figure.gallery .gallery-grid {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .blog-content figure.gallery .gallery-row {
   display: flex;
-  gap: 16px;
+  gap: 1rem;
 }
 
 .blog-content figure.gallery .gallery-row img {
@@ -371,7 +426,7 @@ html {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: 600px;
+  max-height: 37.5rem;
   object-fit: contain;
 }
 
@@ -406,8 +461,8 @@ html {
    and on the public site. */
 .blog-content hr {
   border-color: #d1d5db; /* gray-300, matches editor DividerNode */
-  margin-top: 56px;
-  margin-bottom: 56px;
+  margin-top: 3.5rem;
+  margin-bottom: 3.5rem;
 }
 
 .blog-content .btn-wrapper {
@@ -450,7 +505,7 @@ html {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  margin: 21px auto 0;
+  margin: 1.3125rem auto 0;
   max-width: 32rem;
 }
 .blog-content .link-group-item {
@@ -467,13 +522,13 @@ html {
   text-decoration: none !important;
   color: #111827;
   font-weight: 500;
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.5rem;
   transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
 }
 @media (min-width: 1024px) {
   .blog-content .link-group-item {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 .blog-content .link-group-item:hover {
@@ -569,18 +624,14 @@ html {
 }
 
 /* Responsive font sizes/weights/line-heights/margins for post body headings & paragraphs */
-.blog-content h1 { font-size: 32px; font-weight: 700; line-height: 38.5px; margin-top: 50px; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
-.blog-content h2 { font-size: 30px; font-weight: 700; line-height: 34.5px; margin-top: 45px; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
-.blog-content h3 { font-size: 24px; font-weight: 700; line-height: 29.25px; margin-top: 22px; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
-.blog-content p { font-size: 18px; font-weight: 400; line-height: 28.45px; margin-top: 21px; margin-bottom: 0; color: #111827; }
+.blog-content h1 { font-size: 2rem; font-weight: 700; line-height: 2.40625rem; margin-top: 3.125rem; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
+.blog-content h2 { font-size: 1.875rem; font-weight: 700; line-height: 2.15625rem; margin-top: 2.8125rem; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
+.blog-content h3 { font-size: 1.5rem; font-weight: 700; line-height: 1.828125rem; margin-top: 1.375rem; margin-bottom: 0; font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
+.blog-content p { font-size: 1.125rem; font-weight: 400; line-height: 1.778125rem; margin-top: 1.3125rem; margin-bottom: 0; color: #111827; }
 
+/* List items match the paragraph size (the 1024px step is in the block below). */
 .blog-content ul li,
-.blog-content ol li { font-size: 14px; line-height: 24px; }
-
-@media (min-width: 1024px) {
-  .blog-content ul li,
-  .blog-content ol li { font-size: 16px; line-height: 28px; }
-}
+.blog-content ol li { font-size: 1.125rem; line-height: 1.778125rem; }
 
 /* Callout/toggle text should match the default paragraph size. Set explicitly
    here (rather than relying on .blog-content p's flat override to coincidentally
@@ -590,15 +641,15 @@ html {
 .blog-content .callout-body,
 .blog-content .toggle-summary,
 .blog-content .toggle-body {
-  font-size: 18px;
-  line-height: 28.45px;
+  font-size: 1.125rem;
+  line-height: 1.778125rem;
 }
 @media (min-width: 1024px) {
   .blog-content .callout-body,
   .blog-content .toggle-summary,
   .blog-content .toggle-body {
-    font-size: 20px;
-    line-height: 33.2px;
+    font-size: 1.25rem;
+    line-height: 2.075rem;
   }
 }
 .blog-content .callout-body p,
@@ -613,26 +664,30 @@ html {
 .blog-content table.blog-table td,
 .blog-content table.blog-table th,
 .blog-content table.blog-table td > p,
-.blog-content table.blog-table th > p { font-size: 14px; line-height: 22.5px; }
+.blog-content table.blog-table th > p,
+.blog-content table.blog-table li { font-size: 0.875rem; line-height: 1.40625rem; }
 
 /* Paragraph directly under a heading gets a smaller top margin than paragraph-after-paragraph */
 .blog-content h1 + p,
 .blog-content h2 + p,
 .blog-content h3 + p {
-  margin-top: 6px;
+  margin-top: 0.375rem;
 }
 
 @media (min-width: 1024px) {
-  .blog-content h1 { font-size: 38px; line-height: 45.5px; margin-top: 58px; }
-  .blog-content h2 { font-size: 34px; line-height: 39px; margin-top: 53px; }
-  .blog-content h3 { font-size: 26px; line-height: 31.75px; margin-top: 30px; }
-  .blog-content p { font-size: 20px; line-height: 33.2px; margin-top: 29px; }
-  .blog-content .link-group { margin-top: 29px; }
+  .blog-content h1 { font-size: 2.375rem; line-height: 2.84375rem; margin-top: 3.625rem; }
+  .blog-content h2 { font-size: 2.125rem; line-height: 2.4375rem; margin-top: 3.3125rem; }
+  .blog-content h3 { font-size: 1.625rem; line-height: 1.984375rem; margin-top: 1.875rem; }
+  .blog-content p { font-size: 1.25rem; line-height: 2.075rem; margin-top: 1.8125rem; }
+  .blog-content ul li,
+  .blog-content ol li { font-size: 1.25rem; line-height: 2.075rem; }
+  .blog-content table.blog-table li { font-size: 0.875rem; line-height: 1.40625rem; }
+  .blog-content .link-group { margin-top: 1.8125rem; }
 
   .blog-content h1 + p,
   .blog-content h2 + p,
   .blog-content h3 + p {
-    margin-top: 6px;
+    margin-top: 0.375rem;
   }
 }
 
@@ -654,11 +709,18 @@ html {
 [contenteditable="true"] .link-group-editor-container { margin-top: 21px; margin-bottom: 0; }
 
 [contenteditable="true"] ul li,
-[contenteditable="true"] ol li { font-size: 14px; line-height: 24px; }
+[contenteditable="true"] ol li { font-size: 18px; line-height: 28.45px; }
 
 /* Table cells stay sans-serif and use the smaller table font size, same as .blog-content */
 [contenteditable="true"] table.blog-table { font-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif; }
-[contenteditable="true"] table.blog-table p.editor-paragraph { font-size: 14px; line-height: 22.5px; }
+[contenteditable="true"] table.blog-table p.editor-paragraph,
+[contenteditable="true"] table.blog-table li { font-size: 14px; line-height: 22.5px; }
+/* The editor paragraph rule above (21px, 29px at lg) outranks the shared
+   `table.blog-table td > p { margin: 0 }` cell reset, which left a paragraph
+   gap above the first line of every cell in the editor only. Match the
+   public page: no gap on a cell's first paragraph, 0.5rem between paragraphs. */
+[contenteditable="true"] table.blog-table p.editor-paragraph { margin-top: 0; }
+[contenteditable="true"] table.blog-table p.editor-paragraph + p.editor-paragraph { margin-top: 0.5rem; }
 
 /* Font Family editor setting, 'serif' mode, h1/h2/h3 and the table are
    hard-coded sans-serif above regardless of the ambient font (see the
@@ -692,7 +754,8 @@ html {
   [contenteditable="true"] .link-group-editor-container { margin-top: 29px; }
 
   [contenteditable="true"] ul li,
-  [contenteditable="true"] ol li { font-size: 16px; line-height: 28px; }
+  [contenteditable="true"] ol li { font-size: 20px; line-height: 33.2px; }
+  [contenteditable="true"] table.blog-table li { font-size: 14px; line-height: 22.5px; }
 }
 
 /* Editor-only preview of the public "Narrow" page-width setting (see the
@@ -817,18 +880,18 @@ html {
    with the page's top padding. Scoped to :first-child so any later heading
    an admin adds inside the content keeps the normal .blog-content h1 style. */
 .page-header-content h1:first-child {
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 700;
-  line-height: 42.5px;
+  line-height: 2.65625rem;
   color: #111827;
   margin-top: 0;
-  margin-bottom: 12px;
+  margin-bottom: 0.75rem;
 }
 
 @media (min-width: 1024px) {
   .page-header-content h1:first-child {
-    font-size: 42px;
-    line-height: 52.5px;
+    font-size: 2.625rem;
+    line-height: 3.28125rem;
   }
 }
 
@@ -836,12 +899,12 @@ html {
    not the page title, a paragraph right after the title should use the
    normal paragraph spacing, same as if no heading preceded it. */
 .page-header-content h1:first-child + p {
-  margin-top: 21px;
+  margin-top: 1.3125rem;
 }
 
 @media (min-width: 1024px) {
   .page-header-content h1:first-child + p {
-    margin-top: 29px;
+    margin-top: 1.8125rem;
   }
 }
 
@@ -909,8 +972,8 @@ html {
   padding-right: 0;
   color: #4b5563;
   font-weight: normal;
-  font-size: 18px;
-  line-height: 28.45px;
+  font-size: 1.125rem;
+  line-height: 1.778125rem;
   border-left-width: 0.25rem;
   border-left-color: #d1d5db;
   margin-top: 0.75rem;
@@ -918,7 +981,7 @@ html {
 }
 
 @media (min-width: 1024px) {
-  .blog-content blockquote { font-size: 20px; line-height: 33.2px; }
+  .blog-content blockquote { font-size: 1.25rem; line-height: 2.075rem; }
 }
 
 .blog-content blockquote p::before,
@@ -1238,21 +1301,24 @@ html {
    1.5625vw = 24/1536); fullscreen starts from its own bigger 72px/30px ramp value
    (4.6875vw = 72/1536, 1.953125vw = 30/1536). line-height stays the unitless 1.25/1.375
    set inline, which already scales proportionally with font-size. Matches the editor's
-   `2xl:text-[...]` classes. */
+   `2xl:text-[...]` classes.
+   Written in rem rather than those vw values: on the public site the root font size is
+   100vw / 96 from 1536px (see the large-screen scaling rule near the top), so 4.5rem is
+   exactly 4.6875vw there, and it stops growing at 1766px along with everything else. */
 @media (min-width: 1536px) {
   .blog-content header.header-fullscreen .header-heading {
-    font-size: 4.6875vw !important;
+    font-size: 4.5rem !important;
   }
   .blog-content header.header-fullscreen .header-subheading {
-    font-size: 1.953125vw !important;
+    font-size: 1.875rem !important;
   }
   .blog-content header.header-full .header-heading,
   .blog-content header.header-linear .header-heading {
-    font-size: 3.90625vw !important;
+    font-size: 3.75rem !important;
   }
   .blog-content header.header-full .header-subheading,
   .blog-content header.header-linear .header-subheading {
-    font-size: 1.5625vw !important;
+    font-size: 1.5rem !important;
   }
 }
 
@@ -1269,34 +1335,57 @@ html {
    further down, in the mobile-overrides block). */
 .blog-content header.header-split .header-heading,
 .blog-content header.header-linear-split .header-heading {
-  font-size: var(--hdr-heading-fs, clamp(28px, 3.90625vw, 60px)) !important;
+  font-size: var(--hdr-heading-fs, clamp(28px, 3.90625vw, 3.75rem)) !important;
 }
 .blog-content header.header-split .header-subheading,
 .blog-content header.header-linear-split .header-subheading {
-  font-size: var(--hdr-sub-fs, clamp(16px, 1.5625vw, 24px)) !important;
+  font-size: var(--hdr-sub-fs, clamp(16px, 1.5625vw, 1.5rem)) !important;
 }
 
-/* Header block: full/linear/fullscreen's left- or right-aligned side padding keeps growing
-   past 2xl (1536px) at a sixth the rate of viewport width, instead of staying flat at the
-   fixed 256px inline value there, these layouts are full-bleed with no width cap, so
-   letting the text's inset keep pace (like split/linear-split's own text-side padding does)
-   avoids it looking pinned in place on very large/ultrawide screens. calc((100vw - 1536px) /
-   6 + 256px) is continuous with the flat 256px value at 1536px. wide is deliberately
-   excluded, it's meant to read as a narrower, page-bound layout, not a full-bleed one, so
-   its padding stays flat regardless of alignment. Centered text also stays flat here,
-   matching how split/linear-split only grow for left/right-align. The growth itself is
-   symmetric (both padding-left and padding-right grow together), so right mirrors left
-   exactly. !important beats exportDOM's inline value. */
+/* Header block, large screens (1536px up): exportDOM bakes px sizes inline (nodes.jsx
+   HeaderNode.exportDOM: padding, the regular/wide/full/split min-height caps, the
+   regular/wide heading and subheading sizes, every layout's button size). Those would stay
+   frozen while the page around them scales, so restate each one here in rem, which equals
+   the inline px value at 1536px and grows with the large-screen root font size from there
+   (stopping at 1766px). linear, linear-split and fullscreen heights are already vh-based,
+   and split/linear-split heading sizes come from --hdr-* (see the rule above), so neither
+   needs anything here. split/linear-split text-side padding stays px on purpose: the
+   --hdr-* fit formula assumes that fixed padding when it sizes the heading to its column.
+   The full/linear/fullscreen side padding used to be calc((100vw - 1536px) / 6 + 256px)
+   for left/right-aligned text only; that is exactly 100vw / 6, i.e. 16rem here, so every
+   alignment now uses 16rem and the header keeps its 1536px proportions throughout.
+   !important beats exportDOM's inline values. */
 @media (min-width: 1536px) {
-  .blog-content header[data-text-align="left"].header-full .header-inner,
-  .blog-content header[data-text-align="left"].header-linear .header-inner,
-  .blog-content header[data-text-align="left"].header-fullscreen .header-inner,
-  .blog-content header[data-text-align="right"].header-full .header-inner,
-  .blog-content header[data-text-align="right"].header-linear .header-inner,
-  .blog-content header[data-text-align="right"].header-fullscreen .header-inner {
-    padding-left: calc((100vw - 1536px) / 6 + 256px) !important;
-    padding-right: calc((100vw - 1536px) / 6 + 256px) !important;
+  .blog-content header.header-regular .header-inner {
+    min-height: 21.6875rem !important;
+    padding: 2.5rem 5rem !important;
   }
+  .blog-content header.header-wide .header-inner {
+    min-height: 27.9375rem !important;
+  }
+  .blog-content header.header-full .header-inner {
+    min-height: 34.4375rem !important;
+  }
+  .blog-content header.header-split {
+    min-height: 37.5rem !important;
+  }
+  .blog-content header.header-wide .header-inner,
+  .blog-content header.header-full .header-inner,
+  .blog-content header.header-fullscreen .header-inner,
+  .blog-content header.header-linear .header-inner {
+    padding: 2.5rem 16rem !important;
+  }
+  .blog-content header.header-regular .header-heading { font-size: 2.25rem !important; }
+  .blog-content header.header-regular .header-subheading { font-size: 1.25rem !important; }
+  .blog-content header.header-wide .header-heading { font-size: 3rem !important; }
+  .blog-content header.header-wide .header-subheading { font-size: 1.375rem !important; }
+  .blog-content header.header-regular .header-btn,
+  .blog-content header.header-wide .header-btn { font-size: 1rem !important; }
+  .blog-content header.header-full .header-btn,
+  .blog-content header.header-split .header-btn,
+  .blog-content header.header-linear .header-btn,
+  .blog-content header.header-linear-split .header-btn { font-size: 1.125rem !important; }
+  .blog-content header.header-fullscreen .header-btn { font-size: 1.25rem !important; }
 }
 
 /* Header block, wide/full/fullscreen side padding ramps down in steps below the
@@ -1611,9 +1700,9 @@ table.blog-table {
 table.blog-table td,
 table.blog-table th {
   border: 1px solid var(--table-border-color, #e5e7eb);
-  padding: 8px 12px;
+  padding: 0.5rem 0.75rem;
   vertical-align: top;
-  min-width: 48px;
+  min-width: 3rem;
   word-break: break-word;
 }
 /* Reset prose paragraph spacing inside cells so rows hug their content */
@@ -1714,8 +1803,8 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
 .blog-content .toggle > summary.toggle-summary::after {
   content: '';
   display: inline-block;
-  width: 16px;
-  height: 16px;
+  width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -1762,6 +1851,49 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
   margin-top: 0;
 }
 
+/* ── Large-screen scaling: inline sizes ──────────────────────────────────────
+   exportDOM (nodes.jsx) writes some sizes into saved content as inline px
+   styles, which can't follow the large-screen root font size (see the scaling
+   rule near the top). From 1536px, restate each in rem (equal at 1536px,
+   growing with the page from there, stopping at 1766px). Matched on the
+   style text, in both spellings, since the browser re-serializes it when
+   content is saved ("max-width: 740px", "min(1040px, -2rem + 100vw)").
+   :where(.blog-content) keeps these at zero specificity, so the narrower
+   page-width and docs-page overrides elsewhere in this file still win where
+   they apply; !important is only there to beat the inline style itself.
+   Header blocks are handled in their own section; table column widths and
+   Spotify player heights stay px on purpose. */
+@media (min-width: 1536px) {
+  /* Regular-width image, video, audio, file, embeds, link groups */
+  :where(.blog-content) [style*="max-width: 740px"],
+  :where(.blog-content) [style*="max-width:740px"] {
+    max-width: 46.25rem !important;
+  }
+  /* Narrow-width image and video */
+  :where(.blog-content) [style*="max-width: 524px"],
+  :where(.blog-content) [style*="max-width:524px"] {
+    max-width: 32.75rem !important;
+  }
+  /* Wide image, video and gallery breakouts */
+  :where(.blog-content) figure[style*="min(1040px"] {
+    width: min(65rem, calc(100vw - 2rem)) !important;
+  }
+  :where(.blog-content) figure[style*="min(1040px, 100vw)"],
+  :where(.blog-content) figure[style*="min(1040px,100vw)"] {
+    width: min(65rem, 100vw) !important;
+  }
+  /* Single-image gallery height cap */
+  :where(.blog-content) [style*="max-height: 600px"],
+  :where(.blog-content) [style*="max-height:600px"] {
+    max-height: 37.5rem !important;
+  }
+  /* Callout padding */
+  :where(.blog-content) .callout[style*="padding: 20px 28px"],
+  :where(.blog-content) .callout[style*="padding:20px 28px"] {
+    padding: 1.25rem 1.75rem !important;
+  }
+}
+
 /* ── Docs pages (components/docs/DocsLayout.jsx) ─────────────────────────────
    On a page inside a docs section, the docs sidebar takes width away from the
    page, so "full width" means the docs column, not the whole window. Every
@@ -1770,20 +1902,33 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
    (not cqw / container-type, which would make the column the containing block
    for position:fixed children like ScrollableHeaderNav):
    - below lg the column is the whole window (sidebar is a drawer), so 100vw;
-   - lg+ it's the navbar's max-w-6xl column (72rem) minus its px-6 padding
-     (2 x 1.5rem) and the w-60 sidebar (15rem).
+   - lg+ it's the SITE_CONTAINER column (120rem max, lib/siteContainer.js)
+     minus its px-6 padding (2 x 1.5rem) and the 15rem sidebar;
+   - xl+ the padding is px-10 (2 x 2.5rem) and an empty 15rem column on the
+     right mirrors the sidebar, so the page sits centered in the window.
+   Like 100vw, it includes the vertical scrollbar, so with one it runs a
+   scrollbar's width (~17px on Windows) wider than the real column. Breakouts
+   are centered on the column, so the overflow-x: clip below trims that evenly
+   off both sides. (Sizing the grid column from --docs-w instead would push
+   the sidebar ~8px left of the site title.)
    Typography is untouched: only widths, breakout offsets, and header heights
    and side padding change. Non-docs pages never match any of this. */
 .docs-content {
   --docs-w: 100vw;
-  /* Safety net: anything still sized against the window is clipped at the
-     column edge instead of sliding under the sidebar or scrolling sideways. */
+  /* Clips anything sized against the window (or the scrollbar-wide
+     --docs-w) at the column edge instead of sliding under the sidebar or
+     scrolling sideways. */
   overflow-x: hidden;
   overflow-x: clip;
 }
 @media (min-width: 1024px) {
   .docs-content {
-    --docs-w: calc(min(100vw, 72rem) - 18rem);
+    --docs-w: calc(min(100vw, 120rem) - 3rem - 15rem);
+  }
+}
+@media (min-width: 1280px) {
+  .docs-content {
+    --docs-w: calc(min(100vw, 120rem) - 5rem - 30rem);
   }
 }
 
@@ -1812,12 +1957,14 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
    inline style (nodes.jsx), so match on the serialized style attribute. */
 .docs-content .blog-content figure[style*="calc(100vw - 2rem)"],
 .docs-content .blog-content figure[style*="calc(100vw-2rem)"],
+/* How the browser re-serializes calc(100vw - 2rem) inside min() in saved content. */
+.docs-content .blog-content figure[style*="-2rem + 100vw"],
 .docs-content .blog-content figure.gallery {
-  width: min(1040px, calc(var(--docs-w) - 2rem)) !important;
+  width: min(65rem, calc(var(--docs-w) - 2rem)) !important;
 }
 .docs-content .blog-content figure[style*="min(1040px, 100vw)"],
 .docs-content .blog-content figure[style*="min(1040px,100vw)"] {
-  width: min(1040px, var(--docs-w)) !important;
+  width: min(65rem, var(--docs-w)) !important;
 }
 .docs-content .blog-content figure[style*="width: 100vw"],
 .docs-content .blog-content figure[style*="width:100vw"] {
@@ -1837,31 +1984,31 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
    the screen below the navbar, which stays solid on docs pages (see
    SlugResolverPage.jsx's handle). */
 .docs-content .blog-content header.header-regular .header-inner {
-  min-height: clamp(200px, calc(var(--docs-w) * 0.45), 347px) !important;
+  min-height: clamp(12.5rem, calc(var(--docs-w) * 0.45), 21.6875rem) !important;
 }
 .docs-content .blog-content header.header-wide .header-inner {
-  min-height: clamp(240px, calc(var(--docs-w) * 0.35), 447px) !important;
+  min-height: clamp(15rem, calc(var(--docs-w) * 0.35), 27.9375rem) !important;
 }
 .docs-content .blog-content header.header-full .header-inner {
-  min-height: clamp(280px, calc(var(--docs-w) * 0.38), 551px) !important;
+  min-height: clamp(17.5rem, calc(var(--docs-w) * 0.38), 34.4375rem) !important;
 }
 .docs-content .blog-content header.header-fullscreen .header-inner {
   min-height: calc(100vh - 4rem) !important;
 }
 .docs-content .blog-content header.header-linear .header-inner {
-  height: min(max(280px, calc(var(--docs-w) * 0.5625)), 100vh) !important;
+  height: min(max(17.5rem, calc(var(--docs-w) * 0.5625)), 100vh) !important;
 }
 .docs-content .blog-content header.header-split {
-  min-height: clamp(300px, calc(var(--docs-w) * 0.42), 600px) !important;
+  min-height: clamp(18.75rem, calc(var(--docs-w) * 0.42), 37.5rem) !important;
 }
 .docs-content .blog-content header.header-linear-split {
-  height: min(max(280px, calc(var(--docs-w) * 0.4375)), 100vh) !important;
+  height: min(max(17.5rem, calc(var(--docs-w) * 0.4375)), 100vh) !important;
 }
 
-/* lg+: the docs column is at most ~54rem wide, about a tablet's width, so the
-   header text padding and heading sizes stay at their tablet (<1024px) values
-   instead of ramping up with the window. Below lg the column is the window, so
-   the normal rules already apply. */
+/* lg+: the docs column is narrower than the window (about 45 to 62rem up to
+   1536px), so the header text padding and heading sizes stay at their tablet
+   (<1024px) values instead of ramping up with the window. Below lg the column
+   is the window, so the normal rules already apply. */
 @media (min-width: 1024px) {
   .docs-content .blog-content header.header-wide .header-inner,
   .docs-content .blog-content header.header-full .header-inner,
@@ -1870,18 +2017,18 @@ table.blog-table th .editor-paragraph.is-cursor-para:has(> br:only-child)::befor
   .docs-content .blog-content header[data-text-align].header-full .header-inner,
   .docs-content .blog-content header[data-text-align].header-linear .header-inner,
   .docs-content .blog-content header[data-text-align].header-fullscreen .header-inner {
-    padding-left: 56px !important;
-    padding-right: 56px !important;
+    padding-left: 3.5rem !important;
+    padding-right: 3.5rem !important;
   }
   .docs-content .blog-content header.header-fullscreen .header-heading,
   .docs-content .blog-content header.header-full .header-heading,
   .docs-content .blog-content header.header-linear .header-heading {
-    font-size: 60px !important;
+    font-size: 3.75rem !important;
   }
   .docs-content .blog-content header.header-fullscreen .header-subheading,
   .docs-content .blog-content header.header-full .header-subheading,
   .docs-content .blog-content header.header-linear .header-subheading {
-    font-size: 24px !important;
+    font-size: 1.5rem !important;
   }
 }
 

@@ -16,6 +16,7 @@ import { setupSegmentLoopVideo } from '../utils/segmentLoopVideo'
 import { isNavEnabled } from '../utils/meta'
 import { getInitials } from '../utils/getInitials'
 import NotFoundPage from './NotFoundPage'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 
 // ── Utilities ──────────────────────────────────────────────────────────────
 
@@ -116,7 +117,7 @@ function SortDropdown({ sort, onChange }) {
         Sort by: {sort} <ChevronDown size={13} strokeWidth={2.5} />
       </button>
       {open && (
-        <div className="absolute left-0 top-7 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[110px]">
+        <div className="absolute left-0 top-7 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[6.875rem]">
           {['Best', 'Newest', 'Oldest'].map(opt => (
             <button
               key={opt}
@@ -342,7 +343,7 @@ function CommentItem({ comment, slug, currentUserId, likedIds, likeDeltas, onLik
               <MoreHorizontal size={14} />
             </button>
             {showMoreMenu && (
-              <div className="absolute left-0 top-5 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[140px]">
+              <div className="absolute left-0 top-5 z-20 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[8.75rem]">
                 <button
                   onClick={() => { onReport(comment); setShowMoreMenu(false) }}
                   className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
@@ -509,14 +510,14 @@ export default function BlogPostView({ post, blogAuthor, next, previous }) {
       )}
 
       {post.thumbnail_filename && (
-        <div className="max-w-[740px] mx-auto mb-8">
+        <div className="max-w-[46.25rem] mx-auto mb-8">
           <div className="rounded-lg overflow-hidden">
             <img
               src={`/api/uploads/${post.thumbnail_filename}`}
               alt={post.title}
               width={post.thumbnail_width || undefined}
               height={post.thumbnail_height || undefined}
-              className="max-w-full max-h-[600px] w-auto h-auto block"
+              className="max-w-full max-h-[37.5rem] w-auto h-auto block"
             />
           </div>
           {post.thumbnail_caption && (
@@ -525,7 +526,7 @@ export default function BlogPostView({ post, blogAuthor, next, previous }) {
         </div>
       )}
 
-      <h1 className="text-[34px] lg:text-[42px] font-bold text-gray-900 mb-3 leading-[42.5px] lg:leading-[52.5px]">{post.title}</h1>
+      <h1 className="text-[2.125rem] lg:text-[2.625rem] font-bold text-gray-900 mb-3 leading-[2.65625rem] lg:leading-[3.28125rem]">{post.title}</h1>
 
       {/* Author + date */}
       <div className="flex items-center justify-between gap-2 mb-8">
@@ -574,7 +575,7 @@ export default function BlogPostView({ post, blogAuthor, next, previous }) {
         ref={articleRef}
         className={`prose prose-xl prose-gray max-w-none mb-16 blog-content ${post.font_family === 'sans' ? 'font-sans' : 'font-serif'}`}
         data-font-family={post.font_family || 'default'}
-        dangerouslySetInnerHTML={{ __html: post.content_html || '' }}
+        dangerouslySetInnerHTML={{ __html: scaleContentHtml(post.content_html || '') }}
       />
 
       {post.scrollable_nav_enabled && (

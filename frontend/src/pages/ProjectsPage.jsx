@@ -12,6 +12,7 @@ import HeaderImageLqip from '../components/HeaderImageLqip'
 import ContentLqip from '../components/ContentLqip'
 import FullscreenHeaderNav from '../components/FullscreenHeaderNav'
 import NotFoundPage from './NotFoundPage'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 
 // fetchSiteConfig() runs alongside the project fetch purely to populate
 // getCachedSiteConfig()'s cache in time for meta() below (see its usage
@@ -95,7 +96,7 @@ export default function ProjectsPage() {
   if (!enabled) return <NotFoundPage />
 
   return (
-    <main className={`mx-auto px-6 pt-10 pb-16 ${config?.projects_page_width === 'narrow' ? 'max-w-[524px]' : 'max-w-4xl'}`}>
+    <main className={`mx-auto px-6 pt-10 pb-16 ${config?.projects_page_width === 'narrow' ? 'max-w-[32.75rem]' : 'max-w-4xl'}`}>
       {config?.projects_text && (
         <>
           <div
@@ -103,7 +104,7 @@ export default function ProjectsPage() {
             className={`prose prose-gray max-w-none blog-content page-header-content ${config?.projects_font_family === 'sans' ? 'font-sans' : 'font-serif'} mb-12`}
             data-page-width={config?.projects_page_width === 'narrow' ? 'narrow' : 'regular'}
             data-font-family={config?.projects_font_family || 'default'}
-            dangerouslySetInnerHTML={{ __html: config.projects_text }}
+            dangerouslySetInnerHTML={{ __html: scaleContentHtml(config.projects_text) }}
           />
           {config.projects_scrollable_nav_enabled && (
             <ScrollableHeaderNav containerRef={contentRef} contentKey={config.projects_text} />

@@ -12,6 +12,7 @@ import HeaderImageLqip from '../components/HeaderImageLqip'
 import ContentLqip from '../components/ContentLqip'
 import FullscreenHeaderNav from '../components/FullscreenHeaderNav'
 import NotFoundPage from './NotFoundPage'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 
 function BlogListSkeleton() {
   return (
@@ -179,7 +180,7 @@ export default function BlogPage() {
           ref={contentRef}
           className={`prose prose-gray max-w-none blog-content page-header-content ${config?.blog_font_family === 'sans' ? 'font-sans' : 'font-serif'} ${data?.categories?.length > 0 ? 'mb-6' : 'mb-10'}`}
           data-font-family={config?.blog_font_family || 'default'}
-          dangerouslySetInnerHTML={{ __html: config.blog_text }}
+          dangerouslySetInnerHTML={{ __html: scaleContentHtml(config.blog_text) }}
         />
       )}
       <CodeBlockCopyToast containerRef={contentRef} contentKey={config?.blog_text} />
@@ -210,12 +211,12 @@ export default function BlogPage() {
               <article key={post.id} className="flex flex-row gap-4 sm:gap-6 py-6 first:pt-0">
                 <div className="flex-1 min-w-0">
                   <Link to={activeCategory ? `/${post.slug}?category=${activeCategory}` : `/${post.slug}`}>
-                    <h2 className="text-xl lg:text-2xl font-bold text-gray-900 hover:text-gray-600 transition-colors mb-2 leading-[24px] lg:leading-[30px] line-clamp-2">
+                    <h2 className="text-xl lg:text-2xl font-bold text-gray-900 hover:text-gray-600 transition-colors mb-2 leading-[1.5rem] lg:leading-[1.875rem] line-clamp-2">
                       {post.title}
                     </h2>
                   </Link>
                   {post.excerpt && (
-                    <p className="text-gray-500 text-base leading-[20px] mb-2 line-clamp-2">
+                    <p className="text-gray-500 text-base leading-[1.25rem] mb-2 line-clamp-2">
                       {post.excerpt}
                     </p>
                   )}
