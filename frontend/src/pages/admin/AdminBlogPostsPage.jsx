@@ -5,12 +5,11 @@ import { PageShell } from '../../components/admin/AdminPage'
 import { useToast } from '../../context/ToastContext'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import AdminListFilterBar from '../../components/admin/AdminListFilterBar'
-import { Cell, DataTable, ListRow, TruncatedText } from '../../components/admin/ListTable'
+import { Cell, DataTable, ListCard, ListRow, RowLink, TruncatedText } from '../../components/admin/ListTable'
 import { useListView } from '../../lib/adminListView'
+import { usableFilter, useSavedListState } from '../../lib/adminListState'
 import {
   CREATED_SORT_OPTIONS,
-  DEFAULT_LIST_SORT,
-  EMPTY_LIST_FILTER,
   PUBLISHED_SORT_OPTIONS,
   UPDATED_SORT_OPTIONS,
   filterList,
@@ -148,13 +147,21 @@ export default function AdminBlogPostsPage() {
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [publishConfirm, setPublishConfirm] = useState(null)
-  const [filter, setFilter] = useState(EMPTY_LIST_FILTER)
-  const [sort, setSort] = useState(DEFAULT_LIST_SORT)
   const [view, setView] = useListView()
   const navigate = useNavigate()
   const location = useLocation()
   const { addToast } = useToast()
   const { admin } = useAdminAuth()
+  const isContributor = admin?.role === 'contributor'
+  // Contributors only ever see their own drafts, so publish-date sorts would
+  // have nothing to act on.
+  const sortOptions = [
+    ...UPDATED_SORT_OPTIONS,
+    ...CREATED_SORT_OPTIONS,
+    ...(isContributor ? [] : PUBLISHED_SORT_OPTIONS),
+  ]
+  // Kept until cleared by hand, across opening a post and coming back, reloads and new tabs.
+  const [filter, setFilter, sort, setSort] = useSavedListState('blog-posts', sortOptions.map(o => o.value))
 
   // Ref guard, not just an empty dep array: React StrictMode double-invokes
   // effects once in dev (mount, cleanup, mount again) against this same
@@ -199,14 +206,18 @@ export default function AdminBlogPostsPage() {
 
   if (loading) return <div className="p-8 text-gray-400">Loading…</div>
 
-  const isContributor = admin?.role === 'contributor'
   // Contributors can't do anything with a published/scheduled post once
   // it's live or queued (can't edit, can't delete, see admin_blog.py),
   // so it's hidden here rather than shown as a dead-end row that just
   // bounces them back out of the editor (see AdminBlogEditorPage.jsx's
   // redirect-away-if-not-draft).
   const visiblePosts = isContributor ? posts.filter(p => p.author_id === admin.id && p.status === 'draft') : posts
-  const shownPosts = sortList(filterList(visiblePosts, filter), sort)
+  // Contributors only ever see their own drafts, so status filters would
+  // have nothing to act on.
+  const statuses = isContributor ? [] : ['published', 'scheduled', 'draft']
+  // A remembered status this list doesn't offer (see usableFilter).
+  const activeFilter = usableFilter(filter, { statuses })
+  const shownPosts = sortList(filterList(visiblePosts, activeFilter), sort)
 
   return (
     <PageShell title="Blog Posts" wide={view === 'table'} medium>
@@ -225,20 +236,14 @@ export default function AdminBlogPostsPage() {
       ) : (
         <>
           <AdminListFilterBar
-            filter={filter}
+            filter={activeFilter}
             onChange={setFilter}
             sort={sort}
             onSortChange={setSort}
             view={view}
             onViewChange={setView}
-            // Contributors only ever see their own drafts, so status filters
-            // and publish-date sorts would have nothing to act on.
-            sortOptions={[
-              ...UPDATED_SORT_OPTIONS,
-              ...CREATED_SORT_OPTIONS,
-              ...(isContributor ? [] : PUBLISHED_SORT_OPTIONS),
-            ]}
-            statuses={isContributor ? [] : ['published', 'scheduled', 'draft']}
+            sortOptions={sortOptions}
+            statuses={statuses}
             placeholder="Search posts by title or URL"
             noun="posts"
             shown={shownPosts.length}
@@ -253,7 +258,9 @@ export default function AdminBlogPostsPage() {
                 return (
                   <ListRow key={post.id} to={`/admin/blog/posts/${post.id}`}>
                     <Cell column={title}>
-                      <TruncatedText text={post.title} className="max-w-xs font-medium text-gray-900" />
+                      <RowLink to={`/admin/blog/posts/${post.id}`}>
+                        <TruncatedText text={post.title} className="max-w-xs font-medium text-gray-900" />
+                      </RowLink>
                     </Cell>
                     <Cell column={url}>
                       <TruncatedText text={`/${post.slug}`} className="max-w-[14rem] text-gray-400" />
@@ -265,7 +272,9 @@ export default function AdminBlogPostsPage() {
                     <Cell column={created} className="text-gray-600">{formatDate24(post.created_at)}</Cell>
                     <Cell column={updated} className="text-gray-600">{formatDate24(post.updated_at)}</Cell>
                     <Cell column={edit}>
-                      <Pencil size={14} className="text-gray-400" />
+                      <RowLink to={`/admin/blog/posts/${post.id}`} className="text-gray-400">
+                        <Pencil size={14} aria-label="Edit" />
+                      </RowLink>
                     </Cell>
                   </ListRow>
                 )
@@ -274,14 +283,16 @@ export default function AdminBlogPostsPage() {
           ) : (
             <div className="flex flex-col divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden">
               {shownPosts.map(post => (
-                <div
+                <ListCard
                   key={post.id}
-                  onClick={() => navigate(`/admin/blog/posts/${post.id}`)}
-                  className="flex items-center gap-4 px-4 py-3 bg-white hover:bg-gray-50 cursor-pointer"
+                  to={`/admin/blog/posts/${post.id}`}
+                  className="flex items-center gap-4 px-4 py-3 bg-white hover:bg-gray-50"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-0 sm:gap-2">
-                      <p className="text-sm font-medium text-gray-900 truncate">{post.title}</p>
+                      <RowLink to={`/admin/blog/posts/${post.id}`}>
+                        <p className="text-sm font-medium text-gray-900 truncate">{post.title}</p>
+                      </RowLink>
                       <p className="text-xs text-gray-400 shrink-0">/{post.slug}</p>
                     </div>
                     <p className="text-xs text-gray-400 mt-0.5 hidden sm:block">
@@ -295,7 +306,7 @@ export default function AdminBlogPostsPage() {
                     </div>
                   </div>
                   <Pencil size={14} className="shrink-0 text-gray-400" />
-                </div>
+                </ListCard>
               ))}
             </div>
           )}

@@ -1,17 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate, useLocation } from 'react-router'
+import { Link, useNavigate, useLocation } from 'react-router'
 import { ExternalLink, Pencil, X } from 'lucide-react'
 import { PageShell } from '../../components/admin/AdminPage'
 import { useToast } from '../../context/ToastContext'
 import { useAdminAuth } from '../../context/AdminAuthContext'
 import { Tooltip } from '../../components/ui/Tooltip'
 import AdminListFilterBar from '../../components/admin/AdminListFilterBar'
-import { Cell, DataTable, ListRow, TruncatedText } from '../../components/admin/ListTable'
+import { Cell, DataTable, ListCard, ListRow, RowLink, TruncatedText } from '../../components/admin/ListTable'
 import { useListView } from '../../lib/adminListView'
+import { usableFilter, useSavedListState } from '../../lib/adminListState'
 import {
   CREATED_SORT_OPTIONS,
-  DEFAULT_LIST_SORT,
-  EMPTY_LIST_FILTER,
   UPDATED_SORT_OPTIONS,
   filterList,
   sortList,
@@ -29,6 +28,8 @@ function formatDate24(iso) {
   const time = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   return `${formatDate(iso)} ${time}`
 }
+
+const SORT_OPTIONS = [...UPDATED_SORT_OPTIONS, ...CREATED_SORT_OPTIONS]
 
 const COLUMNS = [
   { label: 'Title' },
@@ -87,8 +88,8 @@ export default function AdminPagesListPage() {
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [publishConfirm, setPublishConfirm] = useState(null)
-  const [filter, setFilter] = useState(EMPTY_LIST_FILTER)
-  const [sort, setSort] = useState(DEFAULT_LIST_SORT)
+  // Kept until cleared by hand, across opening a page and coming back, reloads and new tabs.
+  const [filter, setFilter, sort, setSort] = useSavedListState('pages', SORT_OPTIONS.map(o => o.value))
   const [view, setView] = useListView()
   const navigate = useNavigate()
   const location = useLocation()
@@ -144,13 +145,18 @@ export default function AdminPagesListPage() {
   // rather than shown as a dead-end row that just bounces them back out of
   // the editor (see AdminPageEditorPage.jsx's redirect-away-if-not-draft).
   const visiblePages = isContributor ? pages.filter(p => p.author_id === admin.id && p.status === 'draft') : pages
-  const shownPages = sortList(filterList(visiblePages, filter), sort)
   // The Docs section choices come from the pages themselves (the sections
   // endpoint is editor+), so a section with no pages in this list isn't
   // offered. With no pages in any section the filter is left out entirely.
   const docsSections = [
     ...new Map(visiblePages.filter(p => p.docs_section).map(p => [p.docs_section.id, p.docs_section])).values(),
   ].sort((a, b) => a.name.localeCompare(b.name))
+  // Contributors only ever see their own drafts, so a status filter would
+  // have nothing to act on.
+  const statuses = isContributor ? [] : ['published', 'draft']
+  // A remembered status or Docs section this list doesn't offer (see usableFilter).
+  const activeFilter = usableFilter(filter, { statuses, docsSections: docsSections.length ? docsSections : undefined })
+  const shownPages = sortList(filterList(visiblePages, activeFilter), sort)
 
   return (
     <PageShell title="Pages" wide={view === 'table'} medium>
@@ -169,16 +175,14 @@ export default function AdminPagesListPage() {
       ) : (
         <>
           <AdminListFilterBar
-            filter={filter}
+            filter={activeFilter}
             onChange={setFilter}
             sort={sort}
             onSortChange={setSort}
             view={view}
             onViewChange={setView}
-            sortOptions={[...UPDATED_SORT_OPTIONS, ...CREATED_SORT_OPTIONS]}
-            // Contributors only ever see their own drafts, so a status
-            // filter would have nothing to act on.
-            statuses={isContributor ? [] : ['published', 'draft']}
+            sortOptions={SORT_OPTIONS}
+            statuses={statuses}
             docsSections={docsSections.length ? docsSections : undefined}
             placeholder="Search pages by title or URL"
             noun="pages"
@@ -194,7 +198,9 @@ export default function AdminPagesListPage() {
                 return (
                   <ListRow key={page.id} to={`/admin/pages/${page.id}`}>
                     <Cell column={title}>
-                      <TruncatedText text={page.title} className="max-w-xs font-medium text-gray-900" />
+                      <RowLink to={`/admin/pages/${page.id}`}>
+                        <TruncatedText text={page.title} className="max-w-xs font-medium text-gray-900" />
+                      </RowLink>
                     </Cell>
                     <Cell column={url}>
                       <TruncatedText text={`/${page.slug}`} className="max-w-[14rem] text-gray-400" />
@@ -210,20 +216,21 @@ export default function AdminPagesListPage() {
                         <TruncatedText text={page.docs_section.name} className="max-w-[12rem] text-gray-600" />
                       ) : (
                         <Tooltip content="Open Docs section">
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/admin/docs/${page.docs_section.id}`)}
+                          <Link
+                            to={`/admin/docs/${page.docs_section.id}`}
                             className="block max-w-[12rem] truncate rounded-full bg-blue-50 px-2 py-px text-[11px] font-medium text-blue-600 hover:bg-blue-100 transition-colors"
                           >
                             {page.docs_section.name}
-                          </button>
+                          </Link>
                         </Tooltip>
                       )}
                     </Cell>
                     <Cell column={created} className="text-gray-600">{formatDate24(page.created_at)}</Cell>
                     <Cell column={updated} className="text-gray-600">{formatDate24(page.updated_at)}</Cell>
                     <Cell column={edit}>
-                      <Pencil size={14} className="text-gray-400" />
+                      <RowLink to={`/admin/pages/${page.id}`} className="text-gray-400">
+                        <Pencil size={14} aria-label="Edit" />
+                      </RowLink>
                     </Cell>
                   </ListRow>
                 )
@@ -232,14 +239,16 @@ export default function AdminPagesListPage() {
           ) : (
             <div className="flex flex-col divide-y divide-gray-100 border border-gray-200 rounded-lg overflow-hidden">
               {shownPages.map(page => (
-                <div
+                <ListCard
                   key={page.id}
-                  onClick={() => navigate(`/admin/pages/${page.id}`)}
-                  className="flex items-center gap-4 px-4 py-3 bg-white hover:bg-gray-50 cursor-pointer"
+                  to={`/admin/pages/${page.id}`}
+                  className="flex items-center gap-4 px-4 py-3 bg-white hover:bg-gray-50"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-baseline gap-0 sm:gap-2">
-                      <p className="text-sm font-medium text-gray-900 truncate">{page.title}</p>
+                      <RowLink to={`/admin/pages/${page.id}`}>
+                        <p className="text-sm font-medium text-gray-900 truncate">{page.title}</p>
+                      </RowLink>
                       <p className="text-xs text-gray-400 shrink-0">/{page.slug}</p>
                       {page.docs_section && (
                         <Tooltip content={`Docs Section: ${page.docs_section.name}`}>
@@ -248,18 +257,14 @@ export default function AdminPagesListPage() {
                           {isContributor ? (
                             <span className="self-start sm:self-auto shrink-0 rounded-full bg-blue-50 px-2 py-px text-[11px] font-medium text-blue-600">Docs</span>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={e => {
-                                // The whole row opens the page editor; don't let
-                                // the badge click fall through to it.
-                                e.stopPropagation()
-                                navigate(`/admin/docs/${page.docs_section.id}`)
-                              }}
+                            // A link of its own, so the row's click (the page editor)
+                            // leaves it alone (see ListCard).
+                            <Link
+                              to={`/admin/docs/${page.docs_section.id}`}
                               className="self-start sm:self-auto shrink-0 rounded-full bg-blue-50 px-2 py-px text-[11px] font-medium text-blue-600 hover:bg-blue-100 transition-colors"
                             >
                               Docs
-                            </button>
+                            </Link>
                           )}
                         </Tooltip>
                       )}
@@ -272,7 +277,7 @@ export default function AdminPagesListPage() {
                     </div>
                   </div>
                   <Pencil size={14} className="shrink-0 text-gray-400" />
-                </div>
+                </ListCard>
               ))}
             </div>
           )}
