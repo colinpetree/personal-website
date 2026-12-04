@@ -715,7 +715,18 @@ export class ImageNode extends DecoratorNode {
     if (this.__naturalHeight) img.setAttribute('height', String(this.__naturalHeight))
     if (this.__srcset) {
       img.setAttribute('srcset', this.__srcset)
-      img.setAttribute('sizes', '(max-width: 740px) 100vw, 740px')
+      // How wide the image displays, so the browser picks a big enough
+      // variant: the figure's width (see the cssText below). Wide's
+      // min(1040px, 100vw - 2rem) is close enough to 1040px to share the
+      // gallery's value. The public site adds large-screen entries to these
+      // at render (lib/scaleContentHtml.js), which also maps the single 740px
+      // value older posts used for every width.
+      const sizesByWidth = {
+        full: '100vw',
+        wide: '(max-width: 1040px) 100vw, 1040px',
+        narrow: '(max-width: 524px) 100vw, 524px',
+      }
+      img.setAttribute('sizes', sizesByWidth[this.__width] || '(max-width: 740px) 100vw, 740px')
     }
     // Also stamped on the <img> itself (in addition to the figure-level
     // data-lqip below, which importDOM needs for round-tripping) so the

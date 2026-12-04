@@ -133,7 +133,7 @@ function scoreClasses(score) {
 
 function ScoreBadge({ score }) {
   return (
-    <span className={`inline-flex items-center gap-1 leading-none text-[11px] font-medium border rounded-full px-2 py-1 ${scoreClasses(score)}`}>
+    <span className={`inline-flex items-center gap-1 leading-none text-[0.6875rem] font-medium border rounded-full px-2 py-1 ${scoreClasses(score)}`}>
       Judge {score}/10
     </span>
   )
@@ -143,22 +143,22 @@ function OutputColumn({ variant, output, grade }) {
   return (
     <div className="flex-1 min-w-0 rounded-xl border border-gray-200 bg-white overflow-hidden flex flex-col">
       <div className="px-3.5 py-3 border-b border-gray-100">
-        <span className="inline-block text-[10px] font-semibold uppercase tracking-wide text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
+        <span className="inline-block text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">
           {VARIANT_LABELS[variant] ?? variant}
         </span>
       </div>
 
-      <div className="px-3.5 py-3 border-b border-gray-100 flex-1 min-h-[96px]">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Output</p>
+      <div className="px-3.5 py-3 border-b border-gray-100 flex-1 min-h-[6rem]">
+        <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Output</p>
         {output ? (
-          <pre className="text-[11px] font-mono text-gray-700 whitespace-pre-wrap break-words">{output}</pre>
+          <pre className="text-[0.6875rem] font-mono text-gray-700 whitespace-pre-wrap break-words">{output}</pre>
         ) : (
           <span className="inline-block w-2 h-2 rounded-full bg-gray-900 animate-dot-pulse" />
         )}
       </div>
 
       <div className="px-3.5 py-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Grading</p>
+        <p className="text-[0.625rem] font-semibold uppercase tracking-wide text-gray-400 mb-1.5">Grading</p>
         {grade ? (
           <div className="flex flex-col gap-2">
             <ScoreBadge score={grade.score} />

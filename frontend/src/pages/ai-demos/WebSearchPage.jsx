@@ -181,7 +181,7 @@ function ToolCard({ block }) {
                   <p className="text-xs font-medium text-gray-700 group-hover:text-gray-900 group-hover:underline truncate">
                     {r.title}
                   </p>
-                  <p className="text-[11px] text-gray-400 truncate">
+                  <p className="text-[0.6875rem] text-gray-400 truncate">
                     {r.page_age ? `${r.url} · ${r.page_age}` : r.url}
                   </p>
                 </div>
@@ -482,7 +482,7 @@ export default function WebSearchPage() {
             )}
             {messages.map((m, i) => (
               m.role === 'user' ? (
-                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[15px] whitespace-pre-wrap">
+                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
                   {m.content}
                 </div>
               ) : (
@@ -492,7 +492,7 @@ export default function WebSearchPage() {
                   ) : (
                     m.blocks.map((block, j) => (
                       block.type === 'text' ? (
-                        <div key={j} className="text-[15px] leading-7 text-gray-800">
+                        <div key={j} className="text-[0.9375rem] leading-7 text-gray-800">
                           <MarkdownText text={block.text} />
                         </div>
                       ) : (
@@ -548,7 +548,7 @@ export default function WebSearchPage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder="e.g. What was the score of the latest MLB game?"
-                className="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none"
               />
               <button
                 type="submit"

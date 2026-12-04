@@ -424,11 +424,11 @@ export default function ConversationBasicsPage() {
             )}
             {messages.map((m, i) => (
               m.role === 'user' ? (
-                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[15px] whitespace-pre-wrap">
+                <div key={i} className="self-end max-w-[85%] rounded-3xl bg-gray-100 text-gray-900 px-4 py-2.5 text-[0.9375rem] whitespace-pre-wrap">
                   {m.content}
                 </div>
               ) : (
-                <div key={i} className="text-[15px] leading-7 text-gray-800">
+                <div key={i} className="text-[0.9375rem] leading-7 text-gray-800">
                   {m.content ? (
                     <MarkdownText text={m.content} />
                   ) : sending && i === messages.length - 1 ? (
@@ -484,7 +484,7 @@ export default function ConversationBasicsPage() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder="Ask anything"
-                className="flex-1 bg-transparent text-[15px] text-gray-900 placeholder-gray-400 focus:outline-none"
+                className="flex-1 bg-transparent text-[0.9375rem] text-gray-900 placeholder-gray-400 focus:outline-none"
               />
               <button
                 type="submit"

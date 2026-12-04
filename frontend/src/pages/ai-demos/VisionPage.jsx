@@ -397,7 +397,7 @@ export default function VisionPage() {
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           {(answer || (sending && file)) && (
-            <div className="text-[15px] leading-7 text-gray-800">
+            <div className="text-[0.9375rem] leading-7 text-gray-800">
               {answer ? <MarkdownText text={answer} /> : (
                 <span className="inline-block w-2.5 h-2.5 rounded-full bg-gray-900 animate-dot-pulse" />
               )}

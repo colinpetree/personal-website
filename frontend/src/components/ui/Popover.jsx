@@ -56,7 +56,7 @@ export default function Popover({ trigger, children, align = 'start', side = 'bo
         <div
           ref={panelRef}
           style={{ position: 'fixed', top: pos.top, left: pos.left, transform: `translate(${translateX}, ${translateY})`, zIndex: 10000 }}
-          className={`bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[180px] ${panelClassName}`}
+          className={`bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[11.25rem] ${panelClassName}`}
         >
           {typeof children === 'function' ? children({ close: () => setOpen(false) }) : children}
         </div>,

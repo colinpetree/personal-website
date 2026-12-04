@@ -12,6 +12,7 @@ import HeaderImageLqip from '../components/HeaderImageLqip'
 import ContentLqip from '../components/ContentLqip'
 import FullscreenHeaderNav from '../components/FullscreenHeaderNav'
 import NotFoundPage from './NotFoundPage'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 
 const DEMO_DESCRIPTIONS = {
   'conversation': 'Basic back-and-forth conversation with an AI assistant. Set a system prompt for curated responses.',
@@ -68,7 +69,7 @@ export default function AIDemoPage() {
   if (!enabled) return <NotFoundPage />
 
   return (
-    <main className={`mx-auto px-6 pt-10 pb-16 ${config?.ai_demo_page_width === 'narrow' ? 'max-w-[524px]' : 'max-w-4xl'}`}>
+    <main className={`mx-auto px-6 pt-10 pb-16 ${config?.ai_demo_page_width === 'narrow' ? 'max-w-[32.75rem]' : 'max-w-4xl'}`}>
       {config?.ai_demo_text && (
         <>
           <div
@@ -76,7 +77,7 @@ export default function AIDemoPage() {
             className={`prose prose-gray max-w-none blog-content page-header-content ${config?.ai_demo_font_family === 'sans' ? 'font-sans' : 'font-serif'} mb-8`}
             data-page-width={config?.ai_demo_page_width === 'narrow' ? 'narrow' : 'regular'}
             data-font-family={config?.ai_demo_font_family || 'default'}
-            dangerouslySetInnerHTML={{ __html: config.ai_demo_text }}
+            dangerouslySetInnerHTML={{ __html: scaleContentHtml(config.ai_demo_text) }}
           />
           {config.ai_demo_scrollable_nav_enabled && (
             <ScrollableHeaderNav containerRef={contentRef} contentKey={config.ai_demo_text} />

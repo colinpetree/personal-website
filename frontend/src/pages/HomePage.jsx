@@ -9,6 +9,7 @@ import GalleryLightboxController from '../components/GalleryLightboxController'
 import HeaderImageLqip from '../components/HeaderImageLqip'
 import ContentLqip from '../components/ContentLqip'
 import FullscreenHeaderNav from '../components/FullscreenHeaderNav'
+import { scaleContentHtml } from '../lib/scaleContentHtml'
 // Purely for meta() below, the page body still reads config from context
 // via useSiteConfig(), fed by root's own loader. This separate fetch exists
 // because meta() can't reliably reach root's data through `matches` during
@@ -56,13 +57,13 @@ export default function HomePage() {
   }
 
   return (
-    <main className={`min-h-screen bg-white mx-auto px-6 pt-10 pb-16 ${config.home_page_width === 'narrow' ? 'max-w-[524px]' : 'max-w-3xl'}`}>
+    <main className={`min-h-screen bg-white mx-auto px-6 pt-10 pb-16 ${config.home_page_width === 'narrow' ? 'max-w-[32.75rem]' : 'max-w-3xl'}`}>
       <div
         ref={contentRef}
         className={`prose prose-gray max-w-none blog-content page-header-content ${config.home_font_family === 'sans' ? 'font-sans' : 'font-serif'}`}
         data-page-width={config.home_page_width === 'narrow' ? 'narrow' : 'regular'}
         data-font-family={config.home_font_family || 'default'}
-        dangerouslySetInnerHTML={{ __html: config.home_text }}
+        dangerouslySetInnerHTML={{ __html: scaleContentHtml(config.home_text) }}
       />
       {config.home_scrollable_nav_enabled && (
         <ScrollableHeaderNav containerRef={contentRef} contentKey={config.home_text} />

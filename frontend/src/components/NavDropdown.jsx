@@ -242,7 +242,7 @@ export default function NavDropdown({ item, sections: sectionsProp, buttonConten
                       url={link.url}
                       label={link.label}
                       onClick={onClose}
-                      className="self-start text-[30px] leading-[1.32] tracking-[-0.01em] font-medium text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear"
+                      className="self-start text-[1.875rem] leading-[1.32] tracking-[-0.01em] font-medium text-black hover:text-black/60 transition-colors duration-[250ms] ease-linear"
                     />
                   ))}
                 </div>
