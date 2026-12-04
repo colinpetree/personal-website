@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Tooltip } from '../ui/Tooltip'
 
 // The table view of the admin Blog Posts and Pages lists. Modeled on
@@ -112,19 +112,65 @@ export function DataTable({ columns, children }) {
   )
 }
 
-// One row. Clicking anywhere on it opens `to`, except on a link or button inside it.
-export function ListRow({ to, children }) {
+function openInNewTab(to) {
+  window.open(to, '_blank', 'noopener')
+}
+
+// Click handlers for a row or card that opens `to` but can't be one <a> (it holds links and
+// buttons of its own). A plain click opens `to` here; a middle click or Ctrl/Cmd+click opens it in
+// a new tab, the way a link does. Clicks on a link or button inside are left to that element. Put
+// a real <RowLink> on the row's title too, so right-click "Open in new tab" works.
+export function useRowLink(to) {
   const navigate = useNavigate()
+  const onInner = e => Boolean(e.target.closest('a, button'))
+  return {
+    onClick: e => {
+      if (onInner(e)) return
+      if (e.ctrlKey || e.metaKey) openInNewTab(to)
+      else navigate(to)
+    },
+    // Stops Windows' middle-button autoscroll from starting, as it doesn't over a link.
+    onMouseDown: e => {
+      if (e.button === 1 && !onInner(e)) e.preventDefault()
+    },
+    onAuxClick: e => {
+      if (e.button !== 1 || onInner(e)) return
+      e.preventDefault()
+      openInNewTab(to)
+    },
+  }
+}
+
+// A row's title as a real link to `to`, so it can be middle-clicked, Ctrl/Cmd+clicked or
+// right-clicked like any link. Looks like plain text.
+export function RowLink({ to, className = '', children }) {
+  return (
+    <Link to={to} className={`block min-w-0 ${className}`}>
+      {children}
+    </Link>
+  )
+}
+
+// One row. Clicking anywhere on it opens `to` (see useRowLink), except on a link or button inside it.
+export function ListRow({ to, children }) {
+  const rowLink = useRowLink(to)
   return (
     <tr
-      onClick={e => {
-        if (e.target.closest('a, button')) return
-        navigate(to)
-      }}
+      {...rowLink}
       className="group cursor-pointer"
     >
       {children}
     </tr>
+  )
+}
+
+// One row of the card (List) view, opening `to` the same way ListRow does.
+export function ListCard({ to, className = '', children }) {
+  const rowLink = useRowLink(to)
+  return (
+    <div {...rowLink} className={`cursor-pointer ${className}`}>
+      {children}
+    </div>
   )
 }
 
