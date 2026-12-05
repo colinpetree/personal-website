@@ -218,7 +218,7 @@ export default function AdminPagesListPage() {
                         <Tooltip content="Open Docs section">
                           <Link
                             to={`/admin/docs/${page.docs_section.id}`}
-                            className="block max-w-[12rem] truncate rounded-full bg-blue-50 px-2 py-px text-[11px] font-medium text-blue-600 hover:bg-blue-100 transition-colors"
+                            className="block w-fit max-w-[12rem] truncate rounded-full bg-blue-50 px-2 py-px text-[11px] font-medium text-blue-600 hover:bg-blue-100 transition-colors"
                           >
                             {page.docs_section.name}
                           </Link>
