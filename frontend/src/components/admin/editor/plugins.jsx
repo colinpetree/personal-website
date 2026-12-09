@@ -13,8 +13,8 @@ import {
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { $generateNodesFromDOM } from '@lexical/html'
 import { $setBlocksType } from '@lexical/selection'
-import { $createHeadingNode, $createQuoteNode, $isHeadingNode } from '@lexical/rich-text'
-import { INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND, $isListItemNode } from '@lexical/list'
+import { HeadingNode, $createHeadingNode, $createQuoteNode, $isHeadingNode } from '@lexical/rich-text'
+import { ListNode, ListItemNode, INSERT_ORDERED_LIST_COMMAND, INSERT_UNORDERED_LIST_COMMAND, REMOVE_LIST_COMMAND, $isListItemNode, $isListNode } from '@lexical/list'
 import { $findMatchingParent } from '@lexical/utils'
 import { TOGGLE_LINK_COMMAND, $isLinkNode } from '@lexical/link'
 import {
@@ -107,12 +107,37 @@ export function HtmlOutputPlugin({ onChange }) {
 
 // ─── FloatingToolbarPlugin ────────────────────────────────────────────────────
 
+// If every list the selection touches is an indented sub-list, moves each
+// one's items up a level into the list around it and returns true. Returns
+// false (changing nothing) when any touched list is top-level.
+export function $liftSelectedSubLists() {
+  const sel = $getSelection()
+  if (!$isRangeSelection(sel)) return false
+  const lists = new Map()
+  for (const node of sel.getNodes()) {
+    const list = $findMatchingParent(node, $isListNode)
+    if (list) lists.set(list.getKey(), list)
+  }
+  const nested = [...lists.values()]
+  if (nested.length === 0 || !nested.every(l => $isListItemNode(l.getParent()))) return false
+  // Lift only the outermost ones: a sub-list inside another selected
+  // sub-list moves up with its parent, so each item rises exactly one level.
+  const outermost = nested.filter(l => !nested.some(o => o !== l && o.isParentOf(l)))
+  for (const list of outermost) {
+    const wrapper = list.getParent()
+    for (const child of list.getChildren()) wrapper.insertBefore(child)
+    list.remove()
+    if (wrapper.isAttached() && wrapper.isEmpty()) wrapper.remove()
+  }
+  return true
+}
+
 export function FloatingToolbarPlugin() {
   const [editor] = useLexicalComposerContext()
   const [toolbar, setToolbar] = useState({
     visible: false, top: 0, left: 0,
     bold: false, italic: false, underline: false, strike: false, code: false,
-    heading: null, showHeadings: false,
+    heading: null, listType: null, showBlockTypes: false,
   })
   const [linkState, setLinkState] = useState({ hasLink: false, url: '', mixed: false })
   const [showLinkPopover, setShowLinkPopover] = useState(false)
@@ -164,7 +189,10 @@ export function FloatingToolbarPlugin() {
         const anchorNode = selection.anchor.getNode()
         const blockNode = $findMatchingParent(anchorNode, node => node.getParent() === $getRoot())
         const heading = $isHeadingNode(blockNode) ? blockNode.getTag() : null
-        const showHeadings = $isParagraphNode(blockNode) || $isHeadingNode(blockNode)
+        // Nearest list, so a nested list reports its own type
+        const listNode = $findMatchingParent(anchorNode, $isListNode)
+        const listType = listNode ? listNode.getListType() : null
+        const showBlockTypes = $isParagraphNode(blockNode) || $isHeadingNode(blockNode) || $isListNode(blockNode)
         const { top, left } = calcPos(rect)
 
         setToolbar({
@@ -174,7 +202,7 @@ export function FloatingToolbarPlugin() {
           underline: selection.hasFormat('underline'),
           strike: selection.hasFormat('strikethrough'),
           code: selection.hasFormat('code'),
-          heading, showHeadings,
+          heading, listType, showBlockTypes,
         })
       })
     })
@@ -241,9 +269,26 @@ export function FloatingToolbarPlugin() {
       if ($isHeadingNode(block) && block.getTag() === tag) {
         $setBlocksType(sel, () => $createParagraphNode())
       } else {
+        // List items become headings too: ListItemNode.replace splits the
+        // list around them, so the heading ends up outside any list.
         $setBlocksType(sel, () => $createHeadingNode(tag))
       }
     })
+  }
+
+  // Clicking the active list type turns the list back into paragraphs;
+  // the other type switches the whole list; on a paragraph or heading it
+  // makes a new list (Lexical's $insertList handles those). In an indented
+  // sub-list, removing only lifts that sub-list's items up one level:
+  // REMOVE_LIST_COMMAND would flatten the whole outer list.
+  function toggleList(type) {
+    if (toolbar.listType === type) {
+      let handled = false
+      editor.update(() => { handled = $liftSelectedSubLists() }, { discrete: true })
+      if (!handled) editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)
+    } else {
+      editor.dispatchCommand(type === 'bullet' ? INSERT_UNORDERED_LIST_COMMAND : INSERT_ORDERED_LIST_COMMAND, undefined)
+    }
   }
 
   function fmtBtn(active, Icon, format, label) {
@@ -263,6 +308,11 @@ export function FloatingToolbarPlugin() {
 
   if (!toolbar.visible && !showLinkPopover) return null
 
+  // The nested editors (Callout, Toggle, Header fields) only register
+  // LinkNode, so headers and lists can't be created there.
+  const canHeadings = editor.hasNodes([HeadingNode])
+  const canLists = editor.hasNodes([ListNode, ListItemNode])
+
   const toolbarPortal = createPortal(
     <div
       style={{ position: 'fixed', top: toolbar.top, left: toolbar.left, transform: 'translateX(-50%)', zIndex: 9999 }}
@@ -274,7 +324,7 @@ export function FloatingToolbarPlugin() {
       {fmtBtn(toolbar.underline, Underline, 'underline', 'Underline')}
       {fmtBtn(toolbar.strike, Strikethrough, 'strikethrough', 'Strikethrough')}
       {fmtBtn(toolbar.code, CodeXml, 'code', 'Inline code')}
-      {toolbar.showHeadings && (
+      {toolbar.showBlockTypes && canHeadings && (
         <>
           <div className="w-px h-5 bg-gray-200 mx-0.5" />
           {[
@@ -287,6 +337,26 @@ export function FloatingToolbarPlugin() {
                 onMouseDown={e => { e.preventDefault(); toggleHeading(tag) }}
                 className={`p-1.5 rounded-md transition-colors ${
                   toolbar.heading === tag ? 'bg-gray-100 text-gray-800' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <Icon size={14} strokeWidth={2} />
+              </button>
+            </Tooltip>
+          ))}
+        </>
+      )}
+      {toolbar.showBlockTypes && canLists && (
+        <>
+          <div className="w-px h-5 bg-gray-200 mx-0.5" />
+          {[
+            { type: 'bullet', Icon: List, label: 'Bulleted list' },
+            { type: 'number', Icon: ListOrdered, label: 'Numbered list' },
+          ].map(({ type, Icon, label }) => (
+            <Tooltip key={type} content={label}>
+              <button
+                onMouseDown={e => { e.preventDefault(); toggleList(type) }}
+                className={`p-1.5 rounded-md transition-colors ${
+                  toolbar.listType === type ? 'bg-gray-100 text-gray-800' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
                 }`}
               >
                 <Icon size={14} strokeWidth={2} />
