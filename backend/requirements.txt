@@ -11,7 +11,7 @@ authlib==1.9.11
 requests==2.34.2
 bleach[css]==6.4.0
 Pillow>=13.0.0,<14
-stripe>=16.1.0,<17
+stripe>=17.1.0,<18
 anthropic>=2.8.0,<3
 tzdata>=2026.6
 python-dateutil>=4.0.0,<5
