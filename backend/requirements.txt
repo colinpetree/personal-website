@@ -16,7 +16,7 @@ anthropic>=2.8.0,<3
 tzdata>=2026.6
 python-dateutil>=4.0.0,<5
 mcp>=2.3.0,<3
-typer>=0.29.1
+typer>=0.29.3
 voyageai>=0.3.0
 
 # Security floors for transitive dependencies (nothing here imports them
