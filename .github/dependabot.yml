@@ -10,13 +10,20 @@
 #   - lexical / @lexical/*: pinned to one version; the custom editor nodes
 #     are checked by src/components/admin/editor/nodes.test.jsx and the
 #     admin browser test.
+#   - @stripe/*: react-stripe-js requires a matching stripe-js, so one can't
+#     move without the other.
+#   - github/codeql-action/*: every CodeQL step in a workflow must be on the
+#     same version, or the analysis fails.
+#
 # Every ecosystem has a 7-day cooldown: a version is only proposed once it
 # has been out for a week, by which time a hijacked or broken release has
 # usually been pulled. It doesn't delay Dependabot's security-alert PRs.
 #
 # Only MAJOR versions are ignored, and only where a major upgrade is a
-# separate migration (Tailwind v4 is not used; React Router 8). Security fixes
-# ship as minor/patch releases, so ignoring majors never hides one.
+# separate migration (Tailwind v4 is not used; React Router 8; Stripe.js,
+# whose majors change the payment code and aren't tested against Stripe in
+# CI). Security fixes ship as minor/patch releases, so ignoring majors never
+# hides one.
 version: 2
 updates:
   # Keeps the commit-SHA pins on GitHub Actions current.
@@ -26,6 +33,9 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
 
   - package-ecosystem: pip
     directory: /backend
@@ -48,13 +58,17 @@ updates:
         patterns: ["react", "react-dom"]
       lexical:
         patterns: ["lexical", "@lexical/*"]
+      stripe:
+        patterns: ["@stripe/*"]
       npm-minor-and-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["react", "react-dom", "lexical", "@lexical/*"]
+        exclude-patterns: ["react", "react-dom", "lexical", "@lexical/*", "@stripe/*"]
     ignore:
       - dependency-name: tailwindcss
         update-types: ["version-update:semver-major"]
       - dependency-name: react-router
         update-types: ["version-update:semver-major"]
       - dependency-name: "@react-router/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@stripe/*"
         update-types: ["version-update:semver-major"]
