@@ -14,9 +14,17 @@ import { getInitials } from '../../utils/getInitials'
 import { useToast } from '../../context/ToastContext'
 import { useSiteConfig } from '../../hooks/useSiteConfig'
 import { useAdminAuth } from '../../context/AdminAuthContext'
+import useSaveOnUnload from '../../hooks/useSaveOnUnload'
 import { extractExcerpt } from '../../utils/extractExcerpt'
 
 const AUTOSAVE_DELAY = 2000
+
+// A 4xx save failure, other than a lapsed session or rate limit, means the
+// server refused a value for good (a reserved URL, a deleted category):
+// sending it again can't succeed, so it isn't retried.
+function isRefusal(err) {
+  return err.status >= 400 && err.status < 500 && ![401, 408, 429].includes(err.status)
+}
 
 const fontFamilyButtonGroup = 'flex self-start gap-0.5 bg-gray-100 rounded-lg p-0.5'
 const fontFamilyButton = (active) => `p-1.5 rounded-md transition-colors ${active ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`
@@ -407,6 +415,16 @@ export default function AdminBlogEditorPage() {
   // background autosave) can resolve after a faster later one (e.g. a
   // sidebar save or Publish) and silently overwrite it with stale data.
   const saveQueue = useRef(Promise.resolve())
+  // Saves called but not yet settled. useSaveOnUnload won't send a
+  // tab-close save around the queue while one of these is still going.
+  const savesInFlight = useRef(0)
+  // Draft saves (saveDraft) not yet settled, so the back link can wait for
+  // them, including any fields a failed one puts back.
+  const draftSaves = useRef(new Set())
+  // Sidebar text typed since its last save. It's sent when the field loses
+  // focus, or on the way out if the editor is left while it's still focused.
+  const unsavedSidebar = useRef(null)
+  const leaving = useRef(false)
   const slugEdited = useRef(false)
   const excerptEdited = useRef(false)
   // Suppresses repeat toasts for the same ongoing failure - scheduleSave
@@ -490,7 +508,7 @@ export default function AdminBlogEditorPage() {
         body: JSON.stringify(fields),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Save failed')
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Save failed'), { status: res.status })
       saveErrorShown.current = false
       // slug_collided means the backend silently suffixed a taken slug rather
       // than rejecting the save - only worth a toast once the admin has taken
@@ -513,10 +531,47 @@ export default function AdminBlogEditorPage() {
     // Don't start this request until whatever was queued before it has
     // settled, so a slow request can never resolve after (and stomp) one
     // that was made later.
+    savesInFlight.current += 1
     const result = saveQueue.current.then(run, run)
+      .finally(() => { savesInFlight.current -= 1 })
     saveQueue.current = result.then(() => {}, () => {})
     return result
   }, [id])
+
+  // Saves draft fields so one bad value can't block the rest. If the server
+  // refuses the batch, each field is sent alone and only the refused ones
+  // are dropped (the error still reports them). With requeue, fields that
+  // failed for any other reason (offline, server error) go back on the
+  // waiting list, under anything typed since, for the next save to retry.
+  const saveDraft = useCallback((fields, { requeue = false } = {}) => {
+    const putBack = f => { if (requeue) pendingFields.current = { ...f, ...pendingFields.current } }
+    const run = async () => {
+      try {
+        return await save(fields)
+      } catch (err) {
+        const keys = Object.keys(fields)
+        if (!isRefusal(err) || keys.length < 2) {
+          if (!isRefusal(err)) putBack(fields)
+          throw err
+        }
+        let firstErr = null
+        for (const key of keys) {
+          try {
+            await save({ [key]: fields[key] })
+          } catch (e) {
+            if (!isRefusal(e)) putBack({ [key]: fields[key] })
+            firstErr ??= e
+          }
+        }
+        if (firstErr) throw firstErr
+      }
+    }
+    const promise = run()
+    draftSaves.current.add(promise)
+    const forget = () => draftSaves.current.delete(promise)
+    promise.then(forget, forget)
+    return promise
+  }, [save])
 
   // ── Auto-save (draft only) ───────────────────────────────────────────────────
 
@@ -531,7 +586,64 @@ export default function AdminBlogEditorPage() {
     return pending
   }
 
-  useEffect(() => () => clearTimeout(autosaveTimer.current), [])
+  // Everything not yet sent: the autosave waiting list plus sidebar text
+  // typed without leaving the field. Only refs, so it's safe to call from
+  // cleanup and unload handlers.
+  function takeUnsent() {
+    const fields = { ...flushPending(), ...unsavedSidebar.current }
+    unsavedSidebar.current = null
+    return fields
+  }
+
+  // Leaving the editor by any route (sidebar link, browser back) sends
+  // whatever hadn't been sent yet instead of dropping it.
+  useEffect(() => () => {
+    clearTimeout(autosaveTimer.current)
+    const fields = { ...pendingFields.current, ...unsavedSidebar.current }
+    pendingFields.current = {}
+    unsavedSidebar.current = null
+    if (Object.keys(fields).length) saveDraft(fields).catch(() => {})
+  }, [saveDraft])
+
+  useSaveOnUnload({ url: `/api/admin/blog/posts/${id}`, takeUnsent, saveDraft, savesInFlight })
+
+  // The back link saves first, then navigates, so the list it lands on
+  // already shows the latest draft. If a save fails it stays put, with any
+  // retryable fields queued again, so nothing is lost.
+  async function handleBack(e) {
+    // Ctrl/Cmd/Shift/Alt-click keeps the browser's usual new tab or
+    // window; this tab stays in the editor, so nothing needs saving yet.
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    // A second click while the first is still saving would otherwise
+    // leave before that save lands.
+    if (leaving.current) return
+    leaving.current = true
+    clearTimeout(autosaveTimer.current)
+    try {
+      // Let draft saves already on their way (e.g. a sidebar field's blur
+      // save) finish first: one that failed for a temporary reason put its
+      // fields back, and they go out again below. One the server refused
+      // (e.g. a reserved URL) keeps the editor open so it can be fixed.
+      let refused = null
+      while (draftSaves.current.size) {
+        const results = await Promise.allSettled([...draftSaves.current])
+        refused ??= results.find(r => r.status === 'rejected' && isRefusal(r.reason))?.reason
+      }
+      const fields = takeUnsent()
+      if (Object.keys(fields).length) await saveDraft(fields, { requeue: true })
+      if (refused) throw refused
+      navigate('/admin/blog/posts')
+    } catch (err) {
+      leaving.current = false
+      // A refused value is already off the waiting list, so a second click
+      // leaves without it; anything else was queued again and retries.
+      addToast({
+        message: err.message || 'Failed to save',
+        subtext: isRefusal(err) ? 'Fix it, or click back again to leave without it.' : undefined,
+      })
+    }
+  }
 
   function scheduleSave(fields) {
     if (status !== 'draft') return
@@ -541,19 +653,27 @@ export default function AdminBlogEditorPage() {
     autosaveTimer.current = setTimeout(async () => {
       const savingIndicatorTimer = setTimeout(() => setDraftStatus('saving'), 200)
       try {
-        await save(pendingFields.current)
-        pendingFields.current = {}
+        // Taken off the waiting list while it's sent: anything typed
+        // meanwhile queues up for the next save, and a failure puts these
+        // fields back unless the server refused them.
+        await saveDraft(flushPending(), { requeue: true })
         clearTimeout(savingIndicatorTimer)
         setDraftStatus('draft-saved')
       } catch (err) {
         clearTimeout(savingIndicatorTimer)
         setDraftStatus('draft')
-        if (!saveErrorShown.current) {
+        if (!saveErrorShown.current && !leaving.current) {
           saveErrorShown.current = true
           addToast({ message: err.message || 'Failed to save' })
         }
       }
     }, AUTOSAVE_DELAY)
+  }
+
+  // Records sidebar text as it's typed (drafts only), so leaving without
+  // clicking out of the field still sends it.
+  function noteSidebarEdit(fields) {
+    if (status === 'draft') unsavedSidebar.current = { ...unsavedSidebar.current, ...fields }
   }
 
   // ── Field handlers ───────────────────────────────────────────────────────────
@@ -578,6 +698,7 @@ export default function AdminBlogEditorPage() {
   function handleSlugChange(e) {
     slugEdited.current = true
     setSlug(e.target.value)
+    noteSidebarEdit({ slug: e.target.value })
     markDirty()
   }
 
@@ -596,13 +717,15 @@ export default function AdminBlogEditorPage() {
   function handleExcerptChange(e) {
     excerptEdited.current = true
     setExcerpt(e.target.value)
+    noteSidebarEdit({ excerpt: e.target.value })
     markDirty()
   }
 
   function handleSidebarSave(overrideDatePart, overrideFields = {}) {
     if (status !== 'draft') return
     const dp = typeof overrideDatePart === 'string' ? overrideDatePart : publishDatePart
-    save({
+    unsavedSidebar.current = null
+    saveDraft({
       ...flushPending(),
       slug,
       excerpt,
@@ -618,8 +741,8 @@ export default function AdminBlogEditorPage() {
       list_thumbnail_auto: listThumbnailAuto,
       category_id: categoryId || null,
       ...overrideFields,
-    }).catch(err => {
-      if (!saveErrorShown.current) {
+    }, { requeue: true }).catch(err => {
+      if (!saveErrorShown.current && !leaving.current) {
         saveErrorShown.current = true
         addToast({ message: err.message || 'Failed to save' })
       }
@@ -690,11 +813,14 @@ export default function AdminBlogEditorPage() {
   async function handlePublishConfirm() {
     slugEdited.current = true
     setPublishSaving(true)
+    // Publish carries everything still unsent, so nothing is left over to
+    // be saved again (as an extra edit) once the editor closes.
+    const unsent = takeUnsent()
     const isScheduled = publishChoice === 'later'
     const publishDate = isScheduled ? combineDateFromDialog() : localNowString()
     try {
       const data = await save({
-        ...flushPending(),
+        ...unsent,
         status: isScheduled ? 'scheduled' : 'published',
         publish_date: publishDate,
         slug,
@@ -722,6 +848,8 @@ export default function AdminBlogEditorPage() {
         },
       })
     } catch (err) {
+      // Nothing was saved: put the unsent fields back so they still are.
+      pendingFields.current = { ...unsent, ...pendingFields.current }
       addToast({ message: err.message || 'Failed to publish post' })
       setPublishSaving(false)
     }
@@ -964,7 +1092,7 @@ export default function AdminBlogEditorPage() {
     <div className="flex flex-col h-screen">
       {/* Header */}
       <div className="sticky top-0 z-[10000] flex items-center gap-3 px-5 py-3 bg-white border-b border-gray-200 shrink-0">
-        <Link to="/admin/blog/posts" className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-700 shrink-0">
+        <Link to="/admin/blog/posts" onClick={handleBack} className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-700 shrink-0">
           <ArrowLeft size={14} strokeWidth={1.5} />Posts
         </Link>
         <HeaderStatus />
@@ -1032,7 +1160,8 @@ export default function AdminBlogEditorPage() {
                 <input
                   type="text"
                   value={thumbnailCaption}
-                  onChange={e => { setThumbnailCaption(e.target.value); markDirty() }}
+                  onChange={e => { setThumbnailCaption(e.target.value); noteSidebarEdit({ thumbnail_caption: e.target.value || null }); markDirty() }}
+                  onBlur={handleSidebarSave}
                   placeholder="Type caption for feature image (optional)"
                   className="w-full text-sm text-gray-500 text-center bg-transparent border-0 outline-none py-2 px-4 placeholder-gray-400"
                 />
@@ -1143,7 +1272,7 @@ export default function AdminBlogEditorPage() {
           <Field label="Meta description">
             <Textarea
               value={metaDescription}
-              onChange={e => { setMetaDescription(e.target.value); markDirty() }}
+              onChange={e => { setMetaDescription(e.target.value); noteSidebarEdit({ meta_description: e.target.value }); markDirty() }}
               onBlur={handleSidebarSave}
               rows={3}
               placeholder="SEO description…"
