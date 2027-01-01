@@ -7,7 +7,7 @@ psycopg2-binary==2.9.13
 python-dotenv==1.2.4
 cryptography==50.0.2
 gunicorn==27.0.1
-authlib==1.9.11
+authlib==1.10.0
 requests==2.34.2
 bleach[css]==6.4.0
 Pillow>=13.0.0,<14
