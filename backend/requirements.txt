@@ -31,4 +31,4 @@ pyjwt>=2.15.1           # via mcp
 aiohttp>=3.14.5         # via voyageai
 multidict>=7.2.1        # via aiohttp
 filelock>=4.3.3         # via huggingface_hub (tokenizers, voyageai)
-opentelemetry-api>=1.45.2  # via anthropic, mcp
+opentelemetry-api>=1.46.2  # via anthropic, mcp
